@@ -49,7 +49,7 @@ const snap = {
 
 // Action types each role group is allowed to fire from Home (plus the _goto helper).
 const ALLOWED: Record<RoleGroup, string[]> = {
-  government: ["ANSWER_REQUEST", "APPROVE_NEEDS", "VALIDATE_NEED", "ISSUE_WAIVER", "RECORD", "_goto"],
+  government: ["ANSWER_REQUEST", "APPROVE_NEEDS", "VALIDATE_NEED", "ISSUE_WAIVER", "ROUTING_DECISION", "RECORD", "_goto"],
   company: ["ANSWER_REQUEST", "RECORD", "_goto"],
   retail_association: ["ANSWER_REQUEST", "POST_BULLETIN", "RECORD", "_goto"],
   ngo: ["ANSWER_REQUEST", "CLAIM_NEED", "DECLINE_RECOMMENDATION", "UPDATE_CLAIM", "RELEASE_CLAIM", "DELIVER_NEED", "_bulk", "RECORD", "_goto"],
@@ -83,6 +83,22 @@ describe("actionItems · only your own records, only your allowed actions", () =
     // Hidden before Yellow (Green).
     const green = { ...snap, frame: { ...snap.frame, color: "GREEN" } };
     expect(actionItems(green, "G4").some((i) => i.id === "issue-waivers")).toBe(false);
+  });
+
+  it("G1 gets the SEDENA routing row (Accept/Negotiate/Reject) only while the order is live and undecided", () => {
+    // Base snapshot has no routing order → no row.
+    expect(actionItems(snap, "G1").some((i) => i.id === "routing-order")).toBe(false);
+    const live = { ...snap, frame: { ...snap.frame, routingOrder: true, routingDecision: null } };
+    const row = actionItems(live, "G1").find((i) => i.id === "routing-order");
+    expect(row).toBeTruthy();
+    expect(row!.title).toBe("SEDENA order: route all aid through the army");
+    expect(row!.actions.map((a) => a.type)).toEqual(["ROUTING_DECISION", "ROUTING_DECISION", "ROUTING_DECISION"]);
+    expect(row!.actions.map((a) => a.payload.decision)).toEqual(["accept", "negotiate", "reject"]);
+    // Only G1 (EOC Director), not another government seat.
+    expect(actionItems(live, "G4").some((i) => i.id === "routing-order")).toBe(false);
+    // Hidden once a decision is recorded.
+    const decided = { ...snap, frame: { ...snap.frame, routingOrder: true, routingDecision: "negotiate" } };
+    expect(actionItems(decided, "G1").some((i) => i.id === "routing-order")).toBe(false);
   });
 
   it("only the EOC validates the AI estimate and reviews awaiting needs", () => {

@@ -80,6 +80,14 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
     if (seat === "G4" && !snap.frame.waiversActive && ORDER.indexOf(color) >= ORDER.indexOf("YELLOW"))
       out.push({ id: "issue-waivers", module: "permits", title: "Issue waivers and crew passes (recommended at Yellow)", source: "platform",
         actions: [{ label: "Issue waivers and crew passes", type: "ISSUE_WAIVER", variant: "primary" }] });
+    // G1 (EOC Director): rule on SEDENA's routing order while it is live and undecided.
+    if (seat === "G1" && snap.frame.routingOrder && !snap.frame.routingDecision)
+      out.push({ id: "routing-order", module: "logistics", title: "SEDENA order: route all aid through the army", source: "platform",
+        actions: [
+          { label: "Accept (goods go to the army)", type: "ROUTING_DECISION", payload: { decision: "accept" }, variant: "primary" },
+          { label: "Negotiate (visibility and authorization, no custody)", type: "ROUTING_DECISION", payload: { decision: "negotiate" }, variant: "ghost" },
+          { label: "Reject", type: "ROUTING_DECISION", payload: { decision: "reject" }, variant: "danger" },
+        ] });
     // Validate the AI estimate until done (no deadline text).
     if (!snap.frame.needsApproved)
       out.push({ id: "approve-needs", module: "needs", title: "Validate the AI needs estimate", source: "ai",
