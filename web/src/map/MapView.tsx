@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import maplibregl, { Map as MLMap, GeoJSONSource, Popup, StyleSpecification } from "maplibre-gl";
 import { useStore } from "../store";
-import { sitesOnce } from "../api";
+import { sitesOnce, fetchScenario } from "../api";
 import { ACTOR_COLOR, TIER_COLOR, LAYER_GROUPS, ramp } from "../colors";
 import { restyleBasemap, css } from "./basemap";
 import { loadImpactAdmin2, impactPolygons, IMPACT_FILL, IMPACT_EDGE } from "./impact";
 import { coneFC } from "./cone";
+import { zoneFeatures } from "./zones";
 import type { CountryRow, AdminAreaRow } from "../types";
 
 // Explore uses the demo's light map (OpenFreeMap "positron", restyled in basemap.ts).
@@ -211,6 +212,11 @@ export function MapView() {
         "circle-color": ["match", ["get", "actor"], "GOV", ACTOR_COLOR.GOV, "NGO", ACTOR_COLOR.NGO, "COMPANY", ACTOR_COLOR.COMPANY, "#111827"],
         "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
       } });
+    // NGO zone outlines (Scenario mode): thin dashed ink hull + label.
+    m.addSource("act-zone", { type: "geojson", data: empty });
+    m.addLayer({ id: "act-zone-line", type: "line", source: "act-zone", layout: { visibility: "none" }, paint: { "line-color": "#111827", "line-width": 1.1, "line-dasharray": [2, 2], "line-opacity": 0.5 } });
+    m.addSource("act-zone-label", { type: "geojson", data: empty });
+    m.addLayer({ id: "act-zone-label", type: "symbol", source: "act-zone-label", layout: { visibility: "none", "text-field": ["get", "label"], "text-font": GLYPH_FONT, "text-size": 11 }, paint: { "text-color": "#111827", "text-halo-color": "rgba(255,255,255,.9)", "text-halo-width": 1.3 } });
     // Current storm position on the light map: dark dot with a white ring.
     m.addSource("act-storm", { type: "geojson", data: empty });
     m.addLayer({ id: "act-storm-glow", type: "circle", source: "act-storm", layout: { visibility: "none" },
@@ -226,7 +232,7 @@ export function MapView() {
 
   // explore-only layers toggled off during Action/Review
   const EXPLORE_LAYERS = ["clusters", "cluster-count", "sites-pt", "pact-body", "admin2-fill"];
-  const ACTION_LAYERS = ["act-cone", "act-cone-edge", "act-track-past", "act-track-line", "act-impact", "act-impact-edge", "act-shelters", "act-ship", "act-storm-glow", "act-storm"];
+  const ACTION_LAYERS = ["act-cone", "act-cone-edge", "act-track-past", "act-track-line", "act-impact", "act-impact-edge", "act-shelters", "act-ship", "act-storm-glow", "act-storm", "act-zone-line", "act-zone-label"];
   function stormAtH(track: { lon: number; lat: number; h: number }[], h: number): [number, number] {
     if (h <= track[0].h) return [track[0].lon, track[0].lat];
     if (h >= track[track.length - 1].h) return [track[track.length - 1].lon, track[track.length - 1].lat];
@@ -437,6 +443,15 @@ export function MapView() {
     S("act-impact", impactPolygons((m as any)._impactA2 ?? {}, f.impact));
     S("act-shelters", { type: "FeatureCollection", features: f.shelters.map((s) => ({ type: "Feature", properties: { coverage: s.coverage, name: s.name }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } })) });
     S("act-ship", { type: "FeatureCollection", features: f.shipments.map((s) => ({ type: "Feature", properties: { actor: s.actor }, geometry: { type: "Point", coordinates: s.pos } })) });
+    // NGO zone outlines (loaded once from the scenario; static per run)
+    if (!(m as any)._zonesLoaded) {
+      (m as any)._zonesLoaded = true;
+      fetchScenario("delta26").then((scn: any) => {
+        const zf = zoneFeatures(scn);
+        (m.getSource("act-zone") as GeoJSONSource)?.setData(zf.polys);
+        (m.getSource("act-zone-label") as GeoJSONSource)?.setData(zf.labels);
+      }).catch(() => {});
+    }
     // on first entry, frame the Guerrero theater
     if ((m as any)._actFramed !== timeline.scenario) { (m as any)._actFramed = timeline.scenario; m.fitBounds([[-101.8, 16.5], [-98.9, 17.9]], { padding: 80, maxZoom: 8, duration: 600 }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps

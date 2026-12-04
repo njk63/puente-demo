@@ -10,6 +10,7 @@ import { fetchScenario } from "../api";
 import { restyleBasemap } from "./basemap";
 import { loadImpactAdmin2, impactPolygons, IMPACT_FILL, IMPACT_EDGE } from "./impact";
 import { coneFC } from "./cone";
+import { zoneFeatures } from "./zones";
 
 const OPENFREEMAP = "https://tiles.openfreemap.org/styles/positron"; // light map (R42)
 const ACTOR_COLOR: Record<string, string> = { GOV: "#475569", NGO: "#0E9FB8", COMPANY: "#D6368E", CONTROL: "#8B5CF6" };
@@ -32,6 +33,8 @@ interface ScnGeo {
   nodes: Record<string, [number, number]>;
   roads: { id: string; nodes: string[] }[];
   sites: { id: string; name: string; actor: string; kind: string; lat: number; lon: number }[];
+  zones: any[];
+  roles: any[];
 }
 
 const KM = 1 / 111; // deg per km (lat); lon scaled by cos(lat)
@@ -88,7 +91,10 @@ export function ProjectorMap({ frame, layers, issues }: { frame: any; layers: Re
 
   function addLayers(m: MLMap) {
     const empty = { type: "FeatureCollection", features: [] } as any;
-    for (const id of ["cone", "track", "tscircle", "roads", "impact", "shelters", "shipments", "sites", "storm", "issueflags", "coast"]) m.addSource(id, { type: "geojson", data: empty });
+    for (const id of ["cone", "track", "tscircle", "roads", "impact", "shelters", "shipments", "sites", "storm", "issueflags", "coast", "zonebuf", "zonelabel"]) m.addSource(id, { type: "geojson", data: empty });
+    // NGO zone outlines: thin dashed ink hull around each zone's shelters, labeled.
+    m.addLayer({ id: "zone-outline", type: "line", source: "zonebuf", paint: { "line-color": "#111827", "line-width": 1.1, "line-dasharray": [2, 2], "line-opacity": 0.5 } });
+    m.addLayer({ id: "zone-label", type: "symbol", source: "zonelabel", layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 12 }, paint: { "text-color": "#111827", "text-halo-color": "rgba(255,255,255,.9)", "text-halo-width": 1.4 } });
     // Coast alert strip in the current stage color, with a soft glow underneath.
     m.addLayer({ id: "coast-glow", type: "line", source: "coast", layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#EA6A12", "line-width": 22, "line-blur": 14, "line-opacity": 0.45 } });
@@ -163,6 +169,9 @@ export function ProjectorMap({ frame, layers, issues }: { frame: any; layers: Re
     S("roads", fc(g.roads.map((r) => ({ type: "Feature", properties: { status: frame.roadStatus?.[r.id] ?? "open" }, geometry: { type: "LineString", coordinates: r.nodes.map((n) => g.nodes[n]).filter(Boolean) } }))));
     // sites by actor
     S("sites", fc(g.sites.map((s) => ({ type: "Feature", properties: { actor: s.actor }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } }))));
+    // NGO zone outlines (static per scenario)
+    const zf = zoneFeatures({ sites: g.sites, zones: g.zones, roles: g.roles });
+    S("zonebuf", zf.polys); S("zonelabel", zf.labels);
     // AI-layer impact: municipality polygons shaded by band (R28)
     S("impact", impactPolygons(a2Ref.current, frame.impact));
     S("shelters", fc((frame.shelters ?? []).map((s: any) => ({ type: "Feature", properties: { coverage: s.coverage }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } }))));
@@ -193,5 +202,7 @@ function normalize(raw: any): ScnGeo {
     nodes,
     roads: raw.roads.map((r: any) => ({ id: r.id, nodes: r.nodes })),
     sites: raw.sites.map((s: any) => ({ id: s.id, name: s.name, actor: s.actor, kind: s.kind, lat: s.lat, lon: s.lon })),
+    zones: raw.zones ?? [],
+    roles: raw.roles ?? [],
   };
 }

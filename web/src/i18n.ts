@@ -70,7 +70,7 @@ const ES: Record<string, string> = {
   "Request a waiver or crew pass": "Solicitar una exención o pase de cuadrilla",
   "Post a request (no free chat — typed records only)": "Publicar una solicitud (sin chat libre — solo registros)",
   "Shelter": "Refugio", "Covered": "Cubierto", "Short of": "Falta de", "in about": "en aprox.", "Item": "Artículo", "To": "A", "Due": "Vence",
-  "Status / response": "Estado / respuesta", "Company": "Empresa", "Status": "Estado", "Check": "Verificación",
+  "Status / response": "Estado / respuesta", "Status": "Estado", "Check": "Verificación",
   "All shelters are covered.": "Todos los refugios están cubiertos.", "No offers yet.": "Sin ofertas aún.",
   "Nothing moving yet.": "Nada en movimiento aún.", "No bulletins yet.": "Sin boletines aún.",
   "No requests involving you yet.": "Aún no hay solicitudes que le involucren.", "No permit requests.": "Sin solicitudes de permiso.",
