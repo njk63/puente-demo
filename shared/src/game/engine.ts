@@ -247,6 +247,19 @@ function raiseUncoveredAtOrange(st: GameState) {
   }
 }
 
+// The requirement for a shelter × commodity: the larger of the computed per-shelter
+// need and the sum of every live need (not awaiting EOC review) for that pair. Using
+// the needs sum means an NGO-submitted need — e.g. INJ3's extra La Sabana water —
+// counts toward the requirement, so delivering it to the shelter is not flagged as a
+// duplicate and the bots keep delivering it. Score 1 still measures the computed need.
+export function shelterRequirement(st: GameState, shelterId: string, commodity: string): number {
+  const computed = st.shelterNeeds.find((n) => n.shelterId === shelterId)?.byCommodity[commodity] ?? 0;
+  const live = st.needs
+    .filter((n) => n.shelterId === shelterId && n.commodity === commodity && n.status !== "awaiting_eoc")
+    .reduce((acc, n) => acc + n.qty, 0);
+  return Math.max(computed, live);
+}
+
 function addStock(st: GameState, site: string, c: string, qty: number) { (st.stock[site] ??= emptyC())[c] = (st.stock[site]?.[c] ?? 0) + qty; }
 function deliver(st: GameState, shelter: string, c: string, qty: number, byH0: boolean) {
   (st.deliveredTotal[shelter] ??= emptyC())[c] = (st.deliveredTotal[shelter]?.[c] ?? 0) + qty;
@@ -853,10 +866,7 @@ function doDispatch(st: GameState, a: GameAction): ActionResult {
   // the computed requirement and the sum of live needs (so filling an NGO-submitted
   // need is not flagged as a duplicate).
   if (dest.kind === "shelter") {
-    const computed = st.shelterNeeds.find((n) => n.shelterId === destId)?.byCommodity[commodity] ?? 0;
-    const liveNeeds = st.needs.filter((n) => n.shelterId === destId && n.commodity === commodity && n.status !== "filled")
-      .reduce((acc, n) => acc + n.qty, 0);
-    const need = Math.max(computed, liveNeeds);
+    const need = shelterRequirement(st, destId, commodity);
     const have = (st.deliveredTotal[destId]?.[commodity] ?? 0) + inbound(st, destId, commodity);
     if (need > 0 && have >= need) {
       st.duplicateCount++;

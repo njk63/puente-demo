@@ -5,7 +5,7 @@
 // `coordinated` mode also secures NGO warehouses at Orange (the reference numbers);
 // `policy` is the same flow without that extra.
 import type { GameState, GameAction } from "./engine.js";
-import { applyAction, COLOR_RANK, CLAIM_LAPSE_H } from "./engine.js";
+import { applyAction, COLOR_RANK, CLAIM_LAPSE_H, shelterRequirement } from "./engine.js";
 import { haversineKm, zoneOf } from "./geo.js";
 
 export type BotMode = "policy" | "coordinated";
@@ -46,7 +46,7 @@ function botDispatch(st: GameState, action: GameAction) {
 }
 
 function remainingNeed(st: GameState, shelterId: string, c: string): number {
-  const need = st.shelterNeeds.find((n) => n.shelterId === shelterId)?.byCommodity[c] ?? 0;
+  const need = shelterRequirement(st, shelterId, c);
   if (need <= 0) return 0;
   const have = st.deliveredTotal[shelterId]?.[c] ?? 0;
   const inbound = st.shipments.filter((s) => s.toSiteId === shelterId && s.commodity === c && s.status === "in_transit").reduce((a, s) => a + s.qty, 0);

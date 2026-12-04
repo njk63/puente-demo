@@ -222,6 +222,32 @@ describe("test N6 · government never takes custody; a rerouted fill does not fi
   });
 });
 
+describe("test N6b · delivering an NGO-submitted need to its shelter is not a duplicate", () => {
+  it("after INJ3's need is filled at CAR-ACA, DELIVER_NEED by N3 leaves duplicateCount unchanged", () => {
+    const st = initGame(scn);
+    advanceTo(st, gameTof(-70)); // GREEN: zone entry allowed without a waiver
+    fireInject(st, "INJ3");       // Cáritas (N3) submits ACA-02 (La Sabana) WAT ~300 people
+    const inj3 = st.needs.find((n) => n.source === "N3" && n.shelterId === "ACA-02" && n.commodity === "WAT")!;
+    // the computed AI requirement for ACA-02 water is already met on the ground
+    const computed = st.shelterNeeds.find((n) => n.shelterId === "ACA-02")!.byCommodity.WAT;
+    (st.deliveredTotal["ACA-02"] ??= {}).WAT = computed;
+    // validate → claim → fill the extra need; it lands at CAR-ACA (Cáritas's own site)
+    applyAction(st, { type: "VALIDATE_NEED", actor: "G1", payload: { needId: inj3.id } });
+    applyAction(st, { type: "CLAIM_NEED", actor: "N3", payload: { needId: inj3.id } });
+    applyAction(st, { type: "OFFER_FILL", actor: "P3", payload: { needId: inj3.id } });
+    const sh = st.shipments.find((s) => s.needId === inj3.id)!;
+    expect(sh.toSiteId).toBe("CAR-ACA");
+    advanceTo(st, sh.etaT + 0.01);
+    expect(nd(st, inj3.id).status).toBe("filled");
+    // the last mile to the shelter must NOT be flagged a duplicate even though the
+    // computed requirement was already covered — the requirement now includes the need.
+    const dupBefore = st.duplicateCount;
+    const r = applyAction(st, { type: "DELIVER_NEED", actor: "N3", payload: { needId: inj3.id } });
+    expect(r.ok).toBe(true);
+    expect(st.duplicateCount).toBe(dupBefore);
+  });
+});
+
 describe("test N7 · score 4 = needs filled ÷ needs posted", () => {
   it("matches the filled/posted ratio and posted excludes awaiting_eoc", () => {
     const { scores } = runHeadlessGame(scn, "coordinated");
