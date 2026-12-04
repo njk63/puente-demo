@@ -136,9 +136,10 @@ function issueGroupTitle(kind: string, list: any[], snap: any): string {
   const n = list.length;
   if (kind === "uncovered_need") {
     const shelters = snap?.frame?.shelters ?? [];
+    const shn = (s: any) => (s.name || "").replace(/^Shelter\s*·\s*/, "").replace(/\s*·\s*/g, " ");
     const lowest = list.map((i: any) => shelters.find((s: any) => s.id === i.site)).filter(Boolean)
       .sort((a: any, b: any) => a.coverage - b.coverage).slice(0, 3)
-      .map((s: any) => `${siteName(snap, s.id)} ${Math.round(s.coverage * 100)}%`);
+      .map((s: any) => `${shn(s)} ${Math.round(s.coverage * 100)}%`);
     return lowest.length ? `${n} shelters still short. Lowest: ${lowest.join(", ")}` : `${n} shelters still short`;
   }
   return `${n} ${ISSUE_KIND_LABEL[kind] ?? "issues"} need your attention`;

@@ -33,7 +33,7 @@ try {
   await p.locator(".rs-lang").click();
   await p.waitForTimeout(400);
   const navEs = (await p.locator(".rs-navlink span").allInnerTexts()).join(" ");
-  check("Spanish after toggle", navEs.includes("Inicio") && navEs.includes("Necesidades y compromisos"), navEs.slice(0, 60));
+  check("Spanish after toggle", navEs.includes("Inicio") && navEs.includes("Necesidades"), navEs.slice(0, 60));
   const band = await p.locator(".ab-name").innerText();
   check("alert band translated", band === "Naranja", band);
   // persists per device on reload

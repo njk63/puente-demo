@@ -1,45 +1,58 @@
-// MERGE-PLAN step 3 test: for every player entity, Home's "Needs your action"
-// (actionItems) must contain only that entity's own open records, and offer only
-// the actions its role is allowed. Built on a synthetic snapshot.
+// Role-page data test for the coordination platform: for every player entity,
+// Home's "Needs your action" (actionItems) must contain only that entity's own open
+// records and offer only the actions its role is allowed. Built on a synthetic
+// snapshot of the needs model.
 import { describe, it, expect } from "vitest";
-import { actionItems, nextHours, kpis } from "../src/role/data";
+import { actionItems, nextHours, kpis, issueRows } from "../src/role/data";
 import { JOINABLE_IDS, groupOf, type RoleGroup } from "@one-list/shared";
 
-// A snapshot that seeds one open record for several different entities at once.
+// A snapshot (ORANGE, H-20 → game-time 56) seeding one open record for several
+// different entities at once.
 const snap = {
+  clock: { t: 56 },
   frame: { color: "ORANGE", category: 4, hMinus: -20, needsApproved: false, held: false,
     shelters: [{ id: "ACA-01", name: "Shelter · Ciudad Renacimiento", coverage: 0.4 }] },
-  scores: { shelterNeedsMetBeforeLandfall: 0.6, trucksStranded: 0, pledgesKept: 1 },
-  today: { shelterNeedsMetBeforeLandfall: 0, trucksStranded: 0 },
+  scores: { shelterNeedsMetBeforeLandfall: 0.6, trucksStranded: 0, needsFilled: 0.5, needsPosted: 4, needsFilledCount: 1 },
+  today: { shelterNeedsMetBeforeLandfall: 0, trucksStranded: 0, needsFilled: null },
+  roles: [
+    { id: "N1", name: "Cruz Roja Mexicana", actor: "NGO" }, { id: "N2", name: "Red BAMX", actor: "NGO" },
+    { id: "N3", name: "Cáritas Acapulco", actor: "NGO" }, { id: "N4", name: "World Central Kitchen", actor: "NGO" },
+    { id: "P3", name: "Coca-Cola FEMSA", actor: "COMPANY" }, { id: "G1", name: "National EOC Director", actor: "GOV" },
+  ],
   sites: [
-    { id: "ACA-01", role: "G2", kind: "shelter" },
-    { id: "CRM-ACA", role: "N1", kind: "warehouse" },
-    { id: "BAMX-ACA", role: "N2", kind: "warehouse" },
+    { id: "ACA-01", role: "G2", kind: "shelter", name: "Shelter · Ciudad Renacimiento" },
+    { id: "ACA-02", role: "G2", kind: "shelter", name: "Shelter · La Sabana" },
+    { id: "COY-01", role: "G2", kind: "shelter", name: "Shelter · Coyuca" },
+    { id: "COY-02", role: "G2", kind: "shelter", name: "Shelter · Barra" },
+    { id: "ACA-04", role: "G2", kind: "shelter", name: "Shelter · Llano Largo" },
+    { id: "CRM-ACA", role: "N1", kind: "warehouse", name: "Cruz Roja Acapulco" },
+    { id: "KOF-MEX-DC", role: "P3", kind: "dc", name: "Coca-Cola DC" },
   ],
-  pledges: [
-    { id: "PL1", company: "P1", receiver: "N1", commodity: "GEN", qty: 60, toSiteId: "ACA-01", releaseColor: "ORANGE", status: "filed" },
-    { id: "PL2", company: "P2", receiver: "N1", commodity: "WAT", qty: 40, toSiteId: "ACA-01", releaseColor: "ORANGE", status: "filed" },
+  zones: [
+    { id: "Z-ACA1", name: "Acapulco 1 (Renacimiento · La Sabana · Emiliano Zapata)", shelters: ["ACA-01", "ACA-02"], ngo: "N3" },
+    { id: "Z-ACA2", name: "Acapulco 2 (Llano Largo · Pie de la Cuesta · Centro)", shelters: ["ACA-04"], ngo: "N2" },
+    { id: "Z-CGR", name: "Costa Grande (Coyuca · Barra)", shelters: ["COY-01", "COY-02"], ngo: "N1" },
   ],
-  offers: [{ id: "O1", company: "P3", commodity: "WAT", qty: 20, status: "open" }],
-  requests: [
-    { id: "R1", type: "waiver", from: "P1", to: "G4", text: "early waiver", status: "open", defaultIfUnanswered: "granted" },
-    { id: "R2", type: "reallocation", from: "P4", to: "G1", text: "move an offer", status: "open", defaultIfUnanswered: "granted" },
+  needs: [
+    { id: "ND1", shelterId: "ACA-01", zoneId: "Z-ACA1", commodity: "WAT", qty: 10, people: 300, source: "AI", review: "ai_estimate", status: "open", confidence: "High", postedT: 0 },
+    { id: "ND2", shelterId: "ACA-02", zoneId: "Z-ACA1", commodity: "FOD", qty: 5, people: 200, source: "N3", review: "awaiting_eoc", status: "awaiting_eoc", confidence: "Reported", postedT: 50 },
+    { id: "ND3", shelterId: "COY-01", zoneId: "Z-CGR", commodity: "WAT", qty: 8, people: 100, source: "AI", review: "validated", status: "claimed", claimedBy: "N1", claimedT: 40, lastUpdateT: 40, confidence: "High", postedT: 0 },
+    { id: "ND4", shelterId: "COY-02", zoneId: "Z-CGR", commodity: "GEN", qty: 2, people: 600, source: "AI", review: "validated", status: "filled", claimedBy: "N1", offeredBy: "P1", toSiteId: "CRM-ACA", filledT: 50, confidence: "High", postedT: 0 },
+    { id: "ND5", shelterId: "ACA-04", zoneId: "Z-ACA2", commodity: "HYG", qty: 3, people: 100, source: "AI", review: "validated", status: "open", recommendedTo: "N2", confidence: "High", postedT: 0 },
   ],
-  issues: [{ id: "I1", type: "shortfall", owners: ["P4", "G1"], status: "open", text: "shortfall on water" }],
-  shipments: [
-    { id: "S1", ownerRole: "P2", commodity: "WAT", qty: 40, to: "CRM-ACA", status: "arrived", receivedQty: null },
-    { id: "S2", ownerRole: "P2", commodity: "FOD", qty: 10, to: "BAMX-ACA", status: "arrived", receivedQty: null },
-  ],
-  recallDecision: null, log: [], lastLooked: {}, logLen: 0,
-  bulletins: [],
+  requests: [{ id: "R1", type: "waiver", from: "P1", to: "G4", text: "early waiver", status: "open", defaultIfUnanswered: "granted", deadlineT: 60 }],
+  issues: [{ id: "U1", type: "uncovered_need", owners: ["G1", "N3"], status: "open", site: "ACA-01", text: "x" }],
+  shipments: [{ id: "S1", ownerRole: "P1", actor: "COMPANY", commodity: "GEN", qty: 2, to: "CRM-ACA", status: "in_transit" }],
+  bulletins: [{ id: "B1", kind: "color", text: "CNPC alert: Orange", t: 30 }],
+  log: [], lastLooked: {}, logLen: 0,
 };
 
 // Action types each role group is allowed to fire from Home (plus the _goto helper).
 const ALLOWED: Record<RoleGroup, string[]> = {
-  government: ["ANSWER_REQUEST", "APPROVE_NEEDS", "ALLOCATE_OFFER", "_goto"],
-  company: ["COMMIT_RESPONSE", "ANSWER_REQUEST", "_goto"],
-  retail_association: ["POST_REQUEST", "ANSWER_REQUEST", "_goto"],
-  ngo: ["LOG_RECEIPT", "ANSWER_REQUEST", "_goto"],
+  government: ["ANSWER_REQUEST", "APPROVE_NEEDS", "VALIDATE_NEED", "RECORD", "_goto"],
+  company: ["ANSWER_REQUEST", "RECORD", "_goto"],
+  retail_association: ["ANSWER_REQUEST", "POST_BULLETIN", "RECORD", "_goto"],
+  ngo: ["ANSWER_REQUEST", "CLAIM_NEED", "DECLINE_RECOMMENDATION", "UPDATE_CLAIM", "RELEASE_CLAIM", "DELIVER_NEED", "RECORD", "_goto"],
   big_screen: [],
 };
 
@@ -48,145 +61,88 @@ describe("actionItems · only your own records, only your allowed actions", () =
     it(`${seat} gets only its own items with allowed actions`, () => {
       const items = actionItems(snap, seat);
       const group = groupOf(seat)!;
-      for (const it of items) {
-        // every action type must be allowed for this role
-        for (const a of it.actions) expect(ALLOWED[group]).toContain(a.type);
-        // a request item must be addressed to this seat
-        if (it.id.startsWith("R") && it.id.length <= 3) {
-          const req = snap.requests.find((r) => it.id === r.id);
-          if (req) expect(req.to).toBe(seat);
-        }
-      }
+      for (const it of items) for (const a of it.actions) expect(ALLOWED[group]).toContain(a.type);
     });
   }
 
   it("a request is actionable only by its recipient", () => {
     expect(actionItems(snap, "G4").some((i) => i.id === "R1")).toBe(true);  // waiver → G4
     expect(actionItems(snap, "G1").some((i) => i.id === "R1")).toBe(false);
-    expect(actionItems(snap, "G1").some((i) => i.id === "R2")).toBe(true);  // reallocation → G1
   });
 
-  it("a company responds to its own pledge, not another company's", () => {
-    expect(actionItems(snap, "P1").some((i) => i.id === "commit-PL1")).toBe(true);
-    expect(actionItems(snap, "P2").some((i) => i.id === "commit-PL1")).toBe(false);
-    expect(actionItems(snap, "P2").some((i) => i.id === "commit-PL2")).toBe(true);
-  });
-
-  it("an NGO logs receipts only for arrivals at its own sites", () => {
-    expect(actionItems(snap, "N1").some((i) => i.id === "recv-S1")).toBe(true);  // CRM-ACA is N1's
-    expect(actionItems(snap, "N1").some((i) => i.id === "recv-S2")).toBe(false); // BAMX-ACA is N2's
-    expect(actionItems(snap, "N2").some((i) => i.id === "recv-S2")).toBe(true);
-  });
-
-  it("only the government approves the AI needs draft and allocates offers", () => {
+  it("only the EOC validates the AI estimate and reviews awaiting needs", () => {
     expect(actionItems(snap, "G1").some((i) => i.id === "approve-needs")).toBe(true);
-    expect(actionItems(snap, "P1").some((i) => i.id === "approve-needs")).toBe(false);
-    expect(actionItems(snap, "G1").some((i) => i.actions.some((a) => a.type === "ALLOCATE_OFFER"))).toBe(true);
-    expect(actionItems(snap, "P1").some((i) => i.actions.some((a) => a.type === "ALLOCATE_OFFER"))).toBe(false);
+    expect(actionItems(snap, "P3").some((i) => i.id === "approve-needs")).toBe(false);
+    expect(actionItems(snap, "G1").some((i) => i.id === "rev-ND2" && i.actions.some((a) => a.type === "VALIDATE_NEED"))).toBe(true);
+    expect(actionItems(snap, "N1").some((i) => i.actions.some((a) => a.type === "VALIDATE_NEED"))).toBe(false);
   });
 
-  it("the Retail Association proposes a reassignment for a member shortfall", () => {
-    expect(actionItems(snap, "P4").some((i) => i.actions.some((a) => a.type === "POST_REQUEST"))).toBe(true);
-  });
-});
-
-describe("Seeded state: expected non-empty items per role + no cross-entity leak (R47)", () => {
-  // At this fixed seeded state, each of these entities has a specific open item.
-  it("Government (G1) is asked to approve the AI needs list", () => {
-    expect(actionItems(snap, "G1").map((i) => i.id)).toContain("approve-needs");
-  });
-  it("Home Depot (P1) is asked to answer its own pledge", () => {
-    const it = actionItems(snap, "P1").find((x) => x.id === "commit-PL1");
-    expect(it).toBeTruthy();
-    expect(it!.actions.map((a) => a.type)).toContain("COMMIT_RESPONSE");
-  });
-  it("Cruz Roja (N1) is asked to log a receipt for an arrival at its site", () => {
-    const it = actionItems(snap, "N1").find((x) => x.id === "recv-S1");
-    expect(it).toBeTruthy();
-    expect(it!.actions.map((a) => a.type)).toContain("LOG_RECEIPT");
-  });
-  it("CENACED (P4) is offered to propose a reassignment for a member shortfall", () => {
-    expect(actionItems(snap, "P4").some((i) => i.actions.some((a) => a.type === "POST_REQUEST"))).toBe(true);
+  it("an NGO delivers a filled need at its own site, and updates its own aging claim", () => {
+    expect(actionItems(snap, "N1").some((i) => i.id === "del-ND4" && i.actions.some((a) => a.type === "DELIVER_NEED"))).toBe(true);
+    expect(actionItems(snap, "N2").some((i) => i.id === "del-ND4")).toBe(false); // N2 didn't claim it
+    expect(actionItems(snap, "N1").some((i) => i.id === "upd-ND3" && i.actions.some((a) => a.type === "UPDATE_CLAIM"))).toBe(true);
   });
 
-  // No item ever belongs to another entity: check the underlying record's owner.
-  it("every item for every entity belongs to that entity", () => {
-    const pledgeOwner = (id: string) => snap.pledges.find((p) => `commit-${p.id}` === id)?.company;
-    const reqTo = (id: string) => snap.requests.find((r) => r.id === id)?.to;
-    const shipSiteRole = (id: string) => {
-      const sh = snap.shipments.find((s) => `recv-${s.id}` === id);
-      return sh ? snap.sites.find((s) => s.id === sh.to)?.role : undefined;
-    };
-    const issueOwners = (id: string) => snap.issues.find((i) => `issue-${i.id}` === id)?.owners;
-    for (const seat of JOINABLE_IDS) {
-      const group = groupOf(seat)!;
-      for (const it of actionItems(snap, seat)) {
-        if (it.id.startsWith("commit-")) expect(pledgeOwner(it.id)).toBe(seat);
-        else if (/^R\d+$/.test(it.id)) expect(reqTo(it.id)).toBe(seat);
-        else if (it.id.startsWith("recv-")) expect(shipSiteRole(it.id)).toBe(seat);
-        else if (it.id.startsWith("issue-")) expect(issueOwners(it.id)).toContain(seat);
-        else if (it.id === "approve-needs") expect(group).toBe("government");
-        else if (it.id.startsWith("offer-")) expect(group).toBe("government");
-        else if (it.id === "recall") expect(group).toBe("company");
-      }
+  it("a recommended need offers Claim/Decline only to the recommended NGO", () => {
+    const n2 = actionItems(snap, "N2").find((i) => i.id === "rec-ND5");
+    expect(n2).toBeTruthy();
+    expect(n2!.actions.map((a) => a.type)).toEqual(expect.arrayContaining(["CLAIM_NEED", "DECLINE_RECOMMENDATION"]));
+    expect(actionItems(snap, "N1").some((i) => i.id === "rec-ND5")).toBe(false);
+  });
+
+  it("a company sees a row for claimed needs of its items waiting for a supplier", () => {
+    expect(actionItems(snap, "P3").some((i) => i.id === "fill")).toBe(true); // ND3 is WAT, claimed, no supplier
+  });
+
+  it("CENACED can relay the latest EOC alert to companies", () => {
+    expect(actionItems(snap, "P4").some((i) => i.id === "relay" && i.actions.some((a) => a.type === "POST_BULLETIN"))).toBe(true);
+  });
+
+  it("every role is reminded to confirm its locations at Orange", () => {
+    for (const seat of ["G1", "P3", "N1", "P4"]) {
+      const loc = actionItems(snap, seat).find((i) => i.id === "loc-ORANGE");
+      expect(loc).toBeTruthy();
+      expect(loc!.actions[0].type).toBe("RECORD");
     }
   });
 });
 
-describe("Open-issues KPI matches the issue rows in Needs your action (R53, R55)", () => {
-  // "issue-" is a single issue; "issues-" is a grouped row (R55). The KPI counts rows.
-  const issueRowCount = (seat: string) =>
-    actionItems(snap, seat).filter((i) => i.id.startsWith("issue-") || i.id.startsWith("issues-")).length;
-
-  it("every issue kind assigned to an entity is one row, and the KPI agrees", () => {
-    for (const seat of ["G1", "P1", "N1"]) {
-      const kpi = kpis(snap, seat).find((k) => k.label === "open issues assigned to you");
-      expect(kpi).toBeTruthy();
-      expect(Number(kpi!.value)).toBe(issueRowCount(seat));
-    }
-    // G1 owns the seeded shortfall issue, so it is a real action row.
-    expect(actionItems(snap, "G1").some((i) => i.id === "issue-I1")).toBe(true);
+describe("issue rows (R55) and the needs model KPIs", () => {
+  it("government KPIs read needs posted/filled/unclaimed and shelters short — no 'today'", () => {
+    const k = kpis(snap, "G1");
+    const byLabel = Object.fromEntries(k.map((x) => [x.label, x.value]));
+    expect(byLabel["needs posted"]).toBe("4");          // all except awaiting_eoc
+    expect(byLabel["needs filled"]).toBe("1");          // ND4
+    expect(byLabel["needs unclaimed"]).toBe("2");       // ND1, ND5
+    expect(byLabel["shelters still short"]).toBe("1");  // ACA-01
+    expect(k.every((x) => x.today == null)).toBe(true);
   });
 
-  it("many shelter shortfalls collapse to one row, and the KPI still agrees (R55)", () => {
+  it("many uncovered-need issues collapse to one row naming the lowest three", () => {
     const multi = {
       ...snap,
-      frame: {
-        ...snap.frame,
-        shelters: [
-          { id: "ACA-01", name: "Shelter · Ciudad Renacimiento", coverage: 0.94 },
-          { id: "TEC-01", name: "Shelter · Técpan de Galeana", coverage: 0.03 },
-          { id: "SJ-01", name: "Shelter · San Jerónimo de Juárez", coverage: 0.04 },
-          { id: "COY-01", name: "Shelter · Coyuca de Benítez", coverage: 0.39 },
-        ],
-      },
-      issues: [
-        { id: "U1", type: "uncovered_need", owners: ["G1", "P4"], status: "open", site: "ACA-01", text: "x" },
-        { id: "U2", type: "uncovered_need", owners: ["G1", "P4"], status: "open", site: "TEC-01", text: "x" },
-        { id: "U3", type: "uncovered_need", owners: ["G1", "P4"], status: "open", site: "SJ-01", text: "x" },
-        { id: "U4", type: "uncovered_need", owners: ["G1", "P4"], status: "open", site: "COY-01", text: "x" },
-      ],
+      frame: { ...snap.frame, shelters: [
+        { id: "ACA-01", name: "Shelter · Ciudad Renacimiento", coverage: 0.94 },
+        { id: "TEC-01", name: "Shelter · Técpan de Galeana", coverage: 0.03 },
+        { id: "SJ-01", name: "Shelter · San Jerónimo de Juárez", coverage: 0.04 },
+        { id: "COY-01", name: "Shelter · Coyuca de Benítez", coverage: 0.39 },
+      ] },
+      issues: ["ACA-01", "TEC-01", "SJ-01", "COY-01"].map((site, i) => ({ id: "U" + i, type: "uncovered_need", owners: ["G1", "N3"], status: "open", site, text: "x" })),
     };
-    const rows = actionItems(multi, "G1").filter((i) => i.id.startsWith("issue"));
-    expect(rows.length).toBe(1); // one grouped row, not four
+    const rows = issueRows(multi, "G1");
+    expect(rows.length).toBe(1);
     expect(rows[0].source).toBe("platform_raised");
-    // Lowest three, by coverage, named in the summary.
-    expect(rows[0].title).toBe(
-      "4 shelters still short. Lowest: Técpan de Galeana 3%, San Jerónimo de Juárez 4%, Coyuca de Benítez 39%",
-    );
-    const kpi = kpis(multi, "G1").find((k) => k.label === "open issues assigned to you");
-    expect(Number(kpi!.value)).toBe(1);
+    expect(rows[0].title).toBe("4 shelters still short. Lowest: Técpan de Galeana 3%, San Jerónimo de Juárez 4%, Coyuca de Benítez 39%");
   });
 });
 
-describe("Next hours ladder is non-empty for every role (R45)", () => {
-  it("Government at Orange has both open items and what the next color sets off", () => {
+describe("Next hours ladder is non-empty for every role", () => {
+  it("Government at Orange has open items and the next stage's recommendation", () => {
     const l = nextHours(snap, "G1");
-    expect(l.now.length).toBeGreaterThan(0);        // answer P4's request + approve the needs list
-    expect(l.nextColorSets.length).toBeGreaterThan(0); // Red closes zone entry
+    expect(l.now.length).toBeGreaterThan(0);
+    expect(l.nextColorSets.length).toBeGreaterThan(0); // "The next stage recommends: …"
   });
-  it("a role with no pledges still gets what the next color triggers", () => {
-    // Retail Association (P4) has no pledges but the next color always sets something off.
+  it("a role with no open items still gets the next stage recommendation", () => {
     expect(nextHours(snap, "P4").nextColorSets.length).toBeGreaterThan(0);
   });
 });

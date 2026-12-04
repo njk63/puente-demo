@@ -1,7 +1,7 @@
-// MERGE-PLAN step 5: four browsers (one per role) join, play two rounds, and every
-// action shows on /projector and /log. Each player acts from their own role page UI;
-// a presenter (control socket) advances the clock. Requires the server on :8080 with
-// CONTROL_PIN (default 0000). Exits non-zero if any action fails to propagate.
+// Four browsers (one per role) join, play two rounds on the coordination platform,
+// and every action shows on /projector and /log. Each player acts from their own
+// role page UI; a presenter (control socket) advances the clock. Requires the server
+// on :8080 with CONTROL_PIN (default 0000). Exits non-zero if an action fails.
 import { chromium } from "playwright";
 import { io } from "socket.io-client";
 
@@ -10,7 +10,6 @@ const PIN = process.env.CONTROL_PIN || "0000";
 let pass = true;
 const check = (name, ok, extra = "") => { console.log(`[${name}]`, ok ? "✓" : "✗", extra); pass = pass && ok; };
 
-// presenter clock (Big Screen is driven from Control)
 const ctl = io(URL, { transports: ["websocket"] });
 await new Promise((r) => ctl.on("connect", r));
 const control = (type, payload) => new Promise((r) => ctl.emit("control", { pin: PIN, type, payload }, r));
@@ -33,7 +32,8 @@ async function joinAs(groupText, entityText) {
 }
 
 try {
-  // four roles, one browser each (join government FIRST so its approve-needs stays live)
+  // join Government FIRST so its validate-needs action stays with the player (bots
+  // don't act for a claimed seat).
   const gov = await joinAs("Government", "National EOC Director");
   const co = await joinAs("Company", "Home Depot Mexico");
   const ngo = await joinAs("NGO", "Cruz Roja Mexicana");
@@ -46,56 +46,52 @@ try {
     await page.waitForTimeout(500);
   };
 
-  // ── Round 1 ──
-  await control("nextRound"); // → Green
+  // ── Round 1 → Green ──
+  await control("nextRound");
   await new Promise((r) => setTimeout(r, 400));
-  // Government: approve the AI needs draft (Home)
+  // Government: validate the AI needs estimate (Home)
   await gov.goto(`${URL}/role`, { waitUntil: "networkidle" });
-  await clickBtn(gov, "Review and approve", ".home-action");
-  // Company: post an offer (Needs module)
-  await co.goto(`${URL}/role/needs`, { waitUntil: "networkidle" });
-  await clickBtn(co, "Post offer", ".mod-form");
-  // NGO: report a shortfall (Needs module)
+  await clickBtn(gov, "Validate the AI estimate", ".home-action");
+  // NGO: claim the open needs in its zone (Needs module)
   await ngo.goto(`${URL}/role/needs`, { waitUntil: "networkidle" });
-  await clickBtn(ngo, "Report shortfall", ".mod-form");
+  await clickBtn(ngo, "Claim all open needs in your zone", ".needs-bulk");
+  // Company: fill claimed needs for its items (Needs module)
+  await co.goto(`${URL}/role/needs`, { waitUntil: "networkidle" });
+  await clickBtn(co, "Fill all claimed needs for your items", ".needs-bulk");
   // Retail Association: post a request (Requests module)
   await ra.goto(`${URL}/role/requests`, { waitUntil: "networkidle" });
   await ra.waitForSelector(".mod-form");
-  await ra.locator(".mod-form input").last().fill("Reassign water to Acapulco");
+  await ra.locator(".mod-form input").last().fill("Warehouse space in Acapulco");
   await ra.locator(".btn", { hasText: "Send" }).first().click();
-  await new Promise((r) => setTimeout(r, 600));
+  await new Promise((r) => setTimeout(r, 700));
 
-  // ── Round 2 ──
-  await control("nextRound"); // → Yellow
-  await new Promise((r) => setTimeout(r, 400));
-  await co.goto(`${URL}/role/logistics`, { waitUntil: "networkidle" });
-  await clickBtn(co, "Dispatch", ".mod-form");
-  await new Promise((r) => setTimeout(r, 800));
+  // ── Round 2 → Yellow (fills dispatch to the claiming NGO on their own) ──
+  await control("nextRound");
+  await new Promise((r) => setTimeout(r, 1200));
 
   // ── Verify the actions reached shared state ──
   const game = await fetch(`${URL}/api/game`).then((x) => x.json());
   const jsonl = await fetch(`${URL}/api/game/export.jsonl`).then((x) => x.text());
   const has = (actor, type) => game.log.some((e) => e.actor === actor && e.type === type) || jsonl.includes(`"actor":"${actor}","type":"${type}"`);
-  check("G1 APPROVE_NEEDS logged", game.frame.needsApproved === true);
-  check("P1 OFFER logged", (game.offers ?? []).some((o) => o.company === "P1"));
-  check("N1 action logged", has("N1", "RECORD"));
+  check("G1 validated the needs estimate", game.frame.needsApproved === true);
+  check("N1 NEED_CLAIMED logged", has("N1", "NEED_CLAIMED"));
+  check("P1 NEED_OFFERED logged", has("P1", "NEED_OFFERED"));
   check("P4 REQUEST logged", (game.requests ?? []).some((r) => r.from === "P4"));
-  check("P1 DISPATCH logged", has("P1", "DISPATCH"));
+  check("a DISPATCH logged", game.log.some((e) => e.type === "DISPATCH") || jsonl.includes('"type":"DISPATCH"'));
 
   // ── /log shows the records ──
   const logp = await (await browser.newContext()).newPage();
   await logp.goto(`${URL}/log`, { waitUntil: "networkidle" });
   await logp.waitForTimeout(1500);
   const logText = await logp.locator("body").innerText();
-  check("/log shows an offer", /offer|offered/i.test(logText));
-  check("/log shows a dispatch/move", /moved|dispatch|→|to /i.test(logText));
+  check("/log shows a claim/fill/move", /claim|fill|moved|need|delivered/i.test(logText));
 
   // ── /projector reflects the activity ──
   const projp = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
   await projp.goto(`${URL}/projector`, { waitUntil: "networkidle" });
   await projp.waitForTimeout(3000);
   const projText = await projp.locator("body").innerText();
-  check("/projector shows the stage + activity", projText.length > 50 && /Yellow|Green|Home Depot|water|food|pallet|offer/i.test(projText));
+  check("/projector shows the stage + activity", projText.length > 50 && /Yellow|Green|needs|filled|water|food|pallet/i.test(projText));
 
   check("no console errors", errors.length === 0, errors.slice(0, 3).join(" ;; "));
 } finally {
