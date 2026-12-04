@@ -330,6 +330,7 @@ export function nextHours(snap: any, seat: string): { now: string[]; nextColorSe
   const now = actionItems(snap, seat)
     .filter((it) => it.module !== "home" && it.actions.some((a) => a.type !== "_goto"))
     .map((it) => it.title).slice(0, 6);
-  const nextColorSets: string[] = nc !== color ? [`The next stage recommends: ${STAGE_ADVICE[nc]}`] : [];
+  // Heading already reads "Next stage recommends"; the body is just the stage text.
+  const nextColorSets: string[] = nc !== color ? [STAGE_ADVICE[nc]] : [];
   return { now, nextColorSets };
 }
