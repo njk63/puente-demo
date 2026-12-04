@@ -251,9 +251,12 @@ function PermitsBody({ seat, snap, group }: any) {
   const [type, setType] = useState("waiver"); const [text, setText] = useState("");
   return (
     <>
-      <Card title="Waivers">
+      <Card title="Waivers">{group === "government" && banner}
         <p className="rs-note">Trucking waivers (weight, driving hours) and crew passes are <b>recommended at Yellow for deliveries to NGOs, or earlier if the EOC authorizes</b>.
           Status now: <b>{waivers ? "active" : "not yet active"}</b>.</p>
+        {group === "government" && !waivers && (
+          <button className="btn" onClick={() => fire("ISSUE_WAIVER", {}, "Issue waivers and crew passes")}>{t("Issue waivers and crew passes")}</button>
+        )}
       </Card>
       <Card title={`Exception queue (${permitReqs.filter((r: any) => r.status === "open").length} open)`}>
         {permitReqs.length === 0 ? <p className="rs-note">No permit requests.</p> : (

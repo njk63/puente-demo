@@ -75,6 +75,11 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
   }
 
   if (group === "government") {
+    // G4 (Federal Waivers & PROFECO): from Yellow on, issue zone-entry waivers and
+    // crew passes until they are active — same ISSUE_WAIVER button as the Permits page.
+    if (seat === "G4" && !snap.frame.waiversActive && ORDER.indexOf(color) >= ORDER.indexOf("YELLOW"))
+      out.push({ id: "issue-waivers", module: "permits", title: "Issue waivers and crew passes (recommended at Yellow)", source: "platform",
+        actions: [{ label: "Issue waivers and crew passes", type: "ISSUE_WAIVER", variant: "primary" }] });
     // Validate the AI estimate until done (no deadline text).
     if (!snap.frame.needsApproved)
       out.push({ id: "approve-needs", module: "needs", title: "Validate the AI needs estimate", source: "ai",

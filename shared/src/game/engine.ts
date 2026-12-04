@@ -631,6 +631,11 @@ function doAnswerRequest(st: GameState, a: GameAction): ActionResult {
   req.status = a.payload?.decision === "deny" ? "denied" : "granted";
   req.answeredBy = a.actor; req.answeredT = st.t; req.note = a.payload?.note;
   emit(st, a.actor, "REQUEST_ANSWER", { id: req.id, status: req.status, note: req.note });
+  // Granting a waiver or crew-pass exception also turns on zone-entry waivers if they
+  // are still off (G4, §7): the approval is itself an authorization to enter the zone.
+  if (req.status === "granted" && (req.type === "waiver" || req.type === "crew_pass") && !st.waiversActive) {
+    st.waiversActive = true; emit(st, a.actor, "ISSUE_WAIVER", {}); dispatchReadyFills(st);
+  }
   return { ok: true };
 }
 function autoAdoptRequest(st: GameState, id: string) {

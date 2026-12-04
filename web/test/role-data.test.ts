@@ -49,7 +49,7 @@ const snap = {
 
 // Action types each role group is allowed to fire from Home (plus the _goto helper).
 const ALLOWED: Record<RoleGroup, string[]> = {
-  government: ["ANSWER_REQUEST", "APPROVE_NEEDS", "VALIDATE_NEED", "RECORD", "_goto"],
+  government: ["ANSWER_REQUEST", "APPROVE_NEEDS", "VALIDATE_NEED", "ISSUE_WAIVER", "RECORD", "_goto"],
   company: ["ANSWER_REQUEST", "RECORD", "_goto"],
   retail_association: ["ANSWER_REQUEST", "POST_BULLETIN", "RECORD", "_goto"],
   ngo: ["ANSWER_REQUEST", "CLAIM_NEED", "DECLINE_RECOMMENDATION", "UPDATE_CLAIM", "RELEASE_CLAIM", "DELIVER_NEED", "_bulk", "RECORD", "_goto"],
@@ -68,6 +68,21 @@ describe("actionItems · only your own records, only your allowed actions", () =
   it("a request is actionable only by its recipient", () => {
     expect(actionItems(snap, "G4").some((i) => i.id === "R1")).toBe(true);  // waiver → G4
     expect(actionItems(snap, "G1").some((i) => i.id === "R1")).toBe(false);
+  });
+
+  it("G4 is reminded to issue waivers from Yellow on, with the ISSUE_WAIVER button (hidden once active)", () => {
+    // Base snapshot is Orange with waivers off → G4 gets the row; no other seat does.
+    const g4 = actionItems(snap, "G4").find((i) => i.id === "issue-waivers");
+    expect(g4).toBeTruthy();
+    expect(g4!.title).toBe("Issue waivers and crew passes (recommended at Yellow)");
+    expect(g4!.actions.map((a) => a.type)).toEqual(["ISSUE_WAIVER"]);
+    expect(actionItems(snap, "G1").some((i) => i.id === "issue-waivers")).toBe(false);
+    // Hidden once waivers are active.
+    const active = { ...snap, frame: { ...snap.frame, waiversActive: true } };
+    expect(actionItems(active, "G4").some((i) => i.id === "issue-waivers")).toBe(false);
+    // Hidden before Yellow (Green).
+    const green = { ...snap, frame: { ...snap.frame, color: "GREEN" } };
+    expect(actionItems(green, "G4").some((i) => i.id === "issue-waivers")).toBe(false);
   });
 
   it("only the EOC validates the AI estimate and reviews awaiting needs", () => {

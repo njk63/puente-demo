@@ -53,6 +53,7 @@ const ES: Record<string, string> = {
   "Approve": "Aprobar", "Deny": "Denegar", "Accept": "Aceptar", "Reject": "Rechazar",
   "Dispatch": "Despachar", "Send": "Enviar", "Send request": "Enviar solicitud", "Send to the EOC": "Enviar al COE",
   "Validate the AI estimate": "Validar la estimación de IA", "Claim": "Reclamar", "Decline": "Rechazar",
+  "Issue waivers and crew passes": "Emitir exenciones y pases de cuadrilla",
   "Update": "Actualizar", "Release": "Liberar", "Deliver to shelter": "Entregar al refugio", "Deliver all": "Entregar todo",
   "Fill": "Surtir", "Relay": "Retransmitir", "Relay to companies": "Retransmitir a las empresas",
   "Submit a need": "Enviar una necesidad", "Post an EOC need": "Publicar una necesidad del COE",

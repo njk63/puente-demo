@@ -333,6 +333,27 @@ describe("test 6 · hard rules (§8.1)", () => {
   });
 });
 
+describe("test G4 · granting a waiver or crew-pass request turns on zone-entry waivers", () => {
+  it("approving a crew_pass request activates waivers if they were off (and dispatches ready fills)", () => {
+    const st = initGame(scn);
+    expect(st.waiversActive).toBe(false);
+    const posted = applyAction(st, { type: "POST_REQUEST", actor: "P1", payload: { to: "G4", type: "crew_pass", text: "crew into Z-ACA1" } });
+    expect(posted.ok).toBe(true);
+    const req = st.requests[st.requests.length - 1];
+    const granted = applyAction(st, { type: "ANSWER_REQUEST", actor: "G4", payload: { id: req.id, decision: "grant" } });
+    expect(granted.ok).toBe(true);
+    expect(st.waiversActive).toBe(true);
+    expect(st.log.some((e) => e.type === "ISSUE_WAIVER")).toBe(true);
+  });
+  it("denying a waiver request does not activate waivers", () => {
+    const st = initGame(scn);
+    applyAction(st, { type: "POST_REQUEST", actor: "P1", payload: { to: "G4", type: "waiver", text: "early waiver" } });
+    const req = st.requests[st.requests.length - 1];
+    applyAction(st, { type: "ANSWER_REQUEST", actor: "G4", payload: { id: req.id, decision: "deny" } });
+    expect(st.waiversActive).toBe(false);
+  });
+});
+
 describe("test N8 · POST_BULLETIN relays (CENACED / Cruz Roja / EOC)", () => {
   it("CENACED can relay to companies; a company cannot", () => {
     const st = initGame(scn);
