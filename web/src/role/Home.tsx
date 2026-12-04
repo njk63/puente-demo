@@ -59,7 +59,7 @@ export function Home({ seat }: { seat: string }) {
           <div className="ab-top"><span className="ab-name">{t(STAGE_META[f.color]?.name ?? f.color)}</span>
             <span className="ab-meta">{f.category ? `${t("Category")} ${f.category}` : "—"} · {landfallWords(f.hMinus, t)}{f.held ? ` · ${t("held")}` : ""}</span></div>
           <div className="ab-job">{t(STAGE_META[f.color]?.meaning ?? "")}</div>
-          <div className="ab-auto">{t("The alert color changed on its own with the official forecast.")}{group === "government" ? ` ${t("You can hold it or advance early.")}` : ""}{nextC ? ` · ${t(nextC.color)} ${t("in about")} ${nextC.inH} h` : ""}</div>
+          <div className="ab-auto">{seat === "G1" ? t("Issued automatically from the official forecast. You can hold it, advance it, or step it down.") : t("Issued from the official forecast.")}{nextC ? ` · ${t(nextC.color)} ${t("in about")} ${nextC.inH} h` : ""}</div>
           {colorControls}
         </div>
       )}
@@ -153,7 +153,7 @@ export function Home({ seat }: { seat: string }) {
             <h2>{t("Next hours")}</h2>
             {ladder.now.length === 0 && ladder.nextColorSets.length === 0 && <p className="rs-note">{t("Nothing scheduled for you before the next color.")}</p>}
             {ladder.now.length > 0 && <><div className="home-sub">{t("Due now")}</div><ul className="home-list">{ladder.now.map((line, i) => <li key={i}>{line}</li>)}</ul></>}
-            {ladder.nextColorSets.length > 0 && <><div className="home-sub">{t("The next color sets off")}</div><ul className="home-list">{ladder.nextColorSets.map((line, i) => <li key={i}>{line}</li>)}</ul></>}
+            {ladder.nextColorSets.length > 0 && <><div className="home-sub">{t("Next stage recommends")}</div><ul className="home-list">{ladder.nextColorSets.map((line, i) => <li key={i}>{line}</li>)}</ul></>}
           </section>
         </div>
       </div>
