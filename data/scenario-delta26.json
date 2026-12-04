@@ -936,6 +936,48 @@
       "table": "Logistics"
     }
   ],
+  "zones": [
+    {
+      "id": "Z-ACA1",
+      "name": "Acapulco 1 (Renacimiento · La Sabana · Emiliano Zapata)",
+      "shelters": [
+        "ACA-01",
+        "ACA-02",
+        "ACA-03"
+      ],
+      "ngo": "N3"
+    },
+    {
+      "id": "Z-ACA2",
+      "name": "Acapulco 2 (Llano Largo · Pie de la Cuesta · Centro)",
+      "shelters": [
+        "ACA-04",
+        "ACA-05",
+        "ACA-06"
+      ],
+      "ngo": "N2"
+    },
+    {
+      "id": "Z-CGR",
+      "name": "Costa Grande (Coyuca · Barra de Coyuca · San Jerónimo · Técpan)",
+      "shelters": [
+        "COY-01",
+        "COY-02",
+        "BJZ-01",
+        "TEC-01"
+      ],
+      "ngo": "N1"
+    },
+    {
+      "id": "Z-SMT",
+      "name": "San Marcos and Tierra Colorada",
+      "shelters": [
+        "SMA-01",
+        "JRE-01"
+      ],
+      "ngo": "N4"
+    }
+  ],
   "assumptions": [
     "Water standard 15 L/person/day (Sphere, REAL); pallet sizes illustrative planning assumptions.",
     "Truck = 20 pallet-equivalents; generator = 0.5 pallet-equivalent.",
