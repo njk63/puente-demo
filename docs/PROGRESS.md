@@ -17,6 +17,24 @@ ruled out of scope Dec 4 — REVISION §D updated; V11 is the light map only). P
 **Never push to main during the workshop** (Render free disk resets on redeploy, so restart-resume only
 covers a local crash/restart).
 
+## V13 (Dec 4) — two missing player actions wired to Home + Permits — one commit each, pushed
+
+- **G4 waivers** (`eb4d7ef`): Permits & Access gets an "Issue waivers and crew passes" button for the
+  government seat (fires `ISSUE_WAIVER`, hidden once waivers are active). From Yellow on, while waivers are
+  off, G4's Home "Needs your action" shows one row "Issue waivers and crew passes (recommended at Yellow)"
+  with the same button (`actionItems` in `web/src/role/data.ts`). Engine: granting a `waiver`/`crew_pass`
+  request in `doAnswerRequest` now also turns on zone-entry waivers if they were off (emits `ISSUE_WAIVER`,
+  dispatches ready fills). Tests: `web/test/role-data.test.ts` row visibility; `shared/test/engine.test.ts`
+  grant-activates vs deny-does-not.
+- **G1 routing** (`6b7e6af`): when SEDENA's routing order is live and undecided, G1's Home "Needs your
+  action" shows one row "SEDENA order: route all aid through the army" with three `ROUTING_DECISION` buttons
+  — Accept (goods go to the army) / Negotiate (visibility and authorization, no custody) / Reject. Test
+  asserts the row appears only for G1 while live + undecided, and is hidden once decided. ES strings added
+  for all four new labels; untranslated fallback keeps English.
+- **Verification**: `npm run build` ✓, **74/74 Vitest** ✓, all 10 `scripts/verify-*.mjs` ✓ (action,
+  control, forbidden, join, lang, m4, map, reconnect, roles, storms). Both pushed to `origin/main` at the
+  user's explicit request (note: a push redeploys Render — do this only outside a live workshop).
+
 ## V11 (light map) + V12 (Dec 4, cont.) — one commit each, pushed
 
 - **/cards** join line → "Join: <origin>/join, then choose <group> → <entity>" (G2/L1/L2 played from
