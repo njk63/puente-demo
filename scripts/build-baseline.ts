@@ -315,7 +315,7 @@ function main() {
     { id: "layer-government", name: "Government", contents: "Boundaries (admin 0/1/2); EOC per country; hospitals; airports; ports; population; shelters", owner_tier: "PUBLIC", source_id: "ne-admin1" },
     { id: "layer-ngos", name: "NGOs", contents: "Large and local NGOs; national Red Cross; regional hubs (CLRAH, IFRC, CDEMA); early-action plans", owner_tier: "PUBLIC", source_id: "seed-regional-hubs" },
     { id: "layer-companies", name: "Companies", contents: "Stores by brand (Home Depot, Walmart banners); distribution centers; store status", owner_tier: "PUBLIC", source_id: "osm-stores" },
-    { id: "layer-pact", name: "Coordination", contents: "Readiness tier per country; NGO and business seats at the EOC; regional support body.", owner_tier: "MEMBER", source_id: "seed-country-readiness" },
+    { id: "layer-coordination", name: "Coordination", contents: "Readiness tier per country; NGO and business seats at the EOC; regional support body.", owner_tier: "MEMBER", source_id: "seed-country-readiness" },
   ];
   const insLayer = db.prepare(`INSERT OR REPLACE INTO layers VALUES (@id,@name,@contents,@owner_tier,@source_id,@as_of)`);
   db.transaction(() => {

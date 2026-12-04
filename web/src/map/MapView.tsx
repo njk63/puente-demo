@@ -142,7 +142,7 @@ export function MapView() {
     m.addLayer({ id: "admin0-line", type: "line", source: "admin0",
       paint: { "line-color": "#5B626C", "line-width": 0.6 } });
     // Pact: regional-body outline (CDEMA / CEPREDENAC / both).
-    m.addLayer({ id: "pact-body", type: "line", source: "admin0",
+    m.addLayer({ id: "regional-body", type: "line", source: "admin0",
       filter: ["!=", ["get", "body"], ""],
       paint: { "line-width": 2.2, "line-color": ["match", ["get", "body"],
         "CDEMA", "#2CC9E0", "CEPREDENAC", "#F06AAE", "CDEMA+CEPREDENAC", "#8B5CF6", "#5B626C"] } });
@@ -253,7 +253,7 @@ export function MapView() {
   }
 
   // explore-only layers toggled off during Action/Review
-  const EXPLORE_LAYERS = ["clusters", "cluster-count", "sites-pt", "pact-body", "admin2-fill"];
+  const EXPLORE_LAYERS = ["clusters", "cluster-count", "sites-pt", "regional-body", "admin2-fill"];
   const ACTION_LAYERS = ["act-cone", "act-cone-edge", "act-track-past", "act-track-line", "act-impact", "act-impact-edge", "act-shelters", "act-ship", "act-storm-glow", "act-storm", "act-zone-line", "act-zone-label"];
   function stormAtH(track: { lon: number; lat: number; h: number }[], h: number): [number, number] {
     if (h <= track[0].h) return [track[0].lon, track[0].lat];
@@ -373,8 +373,8 @@ export function MapView() {
     const hz = s.layerOn["layer-hazard"] ? "visible" : "none";
     for (const id of ["tracks-line", "tracks-label"]) if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", hz);
     // Pact: regional-body outline is hidden when Pact is off OR tier < Member (fix 5).
-    const pactOn = s.layerOn["layer-pact"] && isMember;
-    if (m.getLayer("pact-body")) m.setLayoutProperty("pact-body", "visibility", pactOn ? "visible" : "none");
+    const pactOn = s.layerOn["layer-coordination"] && isMember;
+    if (m.getLayer("regional-body")) m.setLayoutProperty("regional-body", "visibility", pactOn ? "visible" : "none");
     // choropleth — member-only metrics fall back to flat land at Public tier
     const cb = (s.colorBy === "tier" || s.colorBy === "early_action") && !isMember ? "none" : s.colorBy;
     m.setPaintProperty("admin0-fill", "fill-color", fillExpr(cb));
@@ -450,7 +450,7 @@ export function MapView() {
       applyAll(m);
       return;
     }
-    for (const id of ["clusters", "cluster-count", "sites-pt", "pact-body", "admin2-fill", "tracks-line", "tracks-label"]) vis(id, false);
+    for (const id of ["clusters", "cluster-count", "sites-pt", "regional-body", "admin2-fill", "tracks-line", "tracks-label"]) vis(id, false);
     for (const id of ACTION_LAYERS) vis(id, true);
     vis("act-impact", aiLayerOn); vis("act-impact-edge", aiLayerOn);
     if (!timeline) return;

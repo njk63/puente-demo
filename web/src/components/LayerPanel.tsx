@@ -55,7 +55,7 @@ export function LayerPanel() {
         const on = !!layerOn[g.id] && !locked;
         const isOpen = open === g.id;
         const groupCount = g.kinds.reduce((s, k) => s + (counts[k] ?? 0), 0);
-        const descriptor = g.id === "layer-hazard" ? "5 past storms" : g.id === "layer-pact" ? "tiers, regional bodies" : `${groupCount.toLocaleString()} sites`;
+        const descriptor = g.id === "layer-hazard" ? "5 past storms" : g.id === "layer-coordination" ? "tiers, regional bodies" : `${groupCount.toLocaleString()} sites`;
         if (!isOpen) {
           return (
             <div key={g.id} className={"pillbox grp" + (on ? "" : " off")} title={lm?.contents} onClick={() => setOpen(g.id)}>

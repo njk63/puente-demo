@@ -57,8 +57,10 @@ interface State {
 
 const DEFAULT_LAYERS = {
   "layer-hazard": true, "layer-government": true, "layer-ngos": true,
-  "layer-companies": true, "layer-pact": true,
+  "layer-companies": true, "layer-coordination": true,
 };
+// Old URL layer ids → current ids (keep saved links working). (REVISION §D.6)
+const LAYER_ID_ALIAS: Record<string, string> = { "layer-pact": "layer-coordination" };
 // Frame the pact region (Mexico → the Lesser Antilles, Panama at the bottom),
 // not the US and South America (R31).
 const DEFAULT_VIEW: View = { lng: -82, lat: 16.8, zoom: 4.2 };
@@ -70,7 +72,7 @@ function parseUrl(): Partial<State> {
   const m = p.get("m"); if (m) out.view = { lng: +(p.get("lng") ?? DEFAULT_VIEW.lng), lat: +(p.get("lat") ?? DEFAULT_VIEW.lat), zoom: +(p.get("z") ?? DEFAULT_VIEW.zoom) };
   if (p.get("z")) out.view = { lng: +(p.get("lng") ?? DEFAULT_VIEW.lng), lat: +(p.get("lat") ?? DEFAULT_VIEW.lat), zoom: +(p.get("z")!) };
   const off = (p.get("off") ?? "").split(",").filter(Boolean);
-  if (off.length) { out.layerOn = { ...DEFAULT_LAYERS }; for (const id of off) (out.layerOn as any)[id] = false; }
+  if (off.length) { out.layerOn = { ...DEFAULT_LAYERS }; for (const id of off) (out.layerOn as any)[LAYER_ID_ALIAS[id] ?? id] = false; }
   const tier = p.get("tier"); if (tier) out.tier = tier as Tier;
   const cb = p.get("cb"); if (cb) out.colorBy = cb as ColorBy;
   const sel = p.get("sel");
