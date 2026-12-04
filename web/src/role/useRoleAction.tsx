@@ -21,6 +21,8 @@ export function useRoleAction() {
     setMsg(r.ok ? `✓ ${label ?? type}` : `✗ ${label ?? type}: ${r.reason ?? "rejected"}`);
     return r;
   };
+  // Let callers set a summary line directly (e.g. bulk "Filled 4 of 9" messages).
+  const say = (m: string) => setMsg(m);
   const banner = msg ? <div className={"home-msg " + (msg.startsWith("✓") ? "ok" : "bad")}>{msg}</div> : null;
-  return { fire, banner };
+  return { fire, banner, say };
 }

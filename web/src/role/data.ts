@@ -330,6 +330,16 @@ export function sheltersShort(snap: any, seat: string, limitToZone = false): She
     .map((s: any) => ({ name: siteName(snap, s.id), coverage: s.coverage, shortOf: s.short ? commodityNoun(s.short) : "supplies" }));
 }
 
+// Per-stage capacity for this seat only (companies: trucks via Fill; NGOs: claims).
+// Returns null for entities without a cap, so no line shows. Each page renders only
+// its own seat's value — nobody sees another entity's count.
+export function stageCapacity(snap: any, seat: string): { noun: "trucks" | "claims"; remaining: number; cap: number } | null {
+  const cap = (snap?.roles ?? []).find((r: any) => r.id === seat)?.capacityPerStage;
+  if (cap == null) return null;
+  const used = snap?.frame?.capacityUsed?.[seat] ?? 0;
+  return { noun: /^N[1-4]$/.test(seat) ? "claims" : "trucks", remaining: Math.max(0, cap - used), cap };
+}
+
 // Hours until the next color opens, for the alert band "Red in about N h" line.
 export function nextColorEta(snap: any): { color: string; inH: number } | null {
   const f = snap?.frame; if (!f) return null;

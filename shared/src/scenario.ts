@@ -35,7 +35,9 @@ const Inject = z.object({
   id: z.string(), round: z.number(), atH: z.number(), title: z.string(), text: z.string(),
   effects: z.array(z.record(z.any())),
 });
-const Role = z.object({ id: z.string(), name: z.string(), actor: Actor, table: z.string() });
+// capacityPerStage: how many OFFER_FILLs (companies) or CLAIM_NEEDs (NGOs) this
+// entity may make per color stage. Optional; the engine treats "absent" as unlimited.
+const Role = z.object({ id: z.string(), name: z.string(), actor: Actor, table: z.string(), capacityPerStage: z.number().int().nonnegative().optional() });
 // Zones (REVISION V4): one NGO per zone; zones scope the default view on role pages
 // and the dashed outlines on the Map. Anyone may still claim anywhere.
 const Zone = z.object({

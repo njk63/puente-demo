@@ -7,7 +7,7 @@ import { entityById, groupOf, ROLE_GROUPS, JOINABLE_ENTITIES } from "@one-list/s
 import { useGame } from "../game/gameStore";
 import { makeFmtCtx, fmtEvent, commodityLabel, titleStages } from "../format";
 import { useT } from "../i18n";
-import { actionItems } from "./data";
+import { actionItems, stageCapacity } from "./data";
 import { ActionRows } from "./ActionRows";
 import { useRoleAction } from "./useRoleAction";
 import type { ModuleId } from "./modules";
@@ -68,7 +68,8 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 // ── Needs ───────────────────────────────────────────────────────────────────────
 function NeedsBody({ seat, snap, group }: any) {
-  const { fire, banner } = useRoleAction();
+  const { fire, banner, say } = useRoleAction();
+  const cap = stageCapacity(snap, seat);
   const ctx = snap ? makeFmtCtx(snap) : null;
   const needs: any[] = snap?.needs ?? [];
   const myZone = (snap?.zones ?? []).find((z: any) => z.ngo === seat);
@@ -86,8 +87,20 @@ function NeedsBody({ seat, snap, group }: any) {
   const dcForSeat = (snap?.sites ?? []).find((s: any) => s.role === seat && s.kind === "dc")?.id;
   const [fillFrom, setFillFrom] = useState<Record<string, string>>({});
 
-  const claimAllZone = async () => { for (const n of needs.filter((x) => x.status === "open" && (!myZone || x.zoneId === myZone.id))) await fire("CLAIM_NEED", { needId: n.id }, "Claim"); };
-  const fillAll = async () => { for (const n of needs.filter((x) => (x.status === "open" || x.status === "claimed") && !x.offeredBy && myItems.includes(x.commodity))) await fire("OFFER_FILL", { needId: n.id, fromSiteId: dcForSeat }, "Fill"); };
+  // Bulk claim/fill: stop as soon as this stage's claims/trucks run out and report
+  // how many went through (the engine enforces the cap; this keeps the UI honest).
+  const bulkRun = async (targets: any[], type: string, payload: (n: any) => any, noun: string) => {
+    if (cap && cap.remaining <= 0) { say(`✗ No ${cap.noun} left this stage (${cap.cap} of ${cap.cap} used)`); return; }
+    let done = 0, stopped = false;
+    for (const n of targets) {
+      const r = await fire(type, payload(n), noun);
+      if (r?.ok) done++;
+      if (/No (trucks|claims) left this stage/.test(r?.reason ?? "")) { stopped = true; break; }
+    }
+    say(`${done > 0 ? "✓" : "✗"} ${done} of ${targets.length} went through${stopped ? ` — out of ${cap?.noun ?? "capacity"} this stage` : ""}`);
+  };
+  const claimAllZone = () => bulkRun(needs.filter((x) => x.status === "open" && (!myZone || x.zoneId === myZone.id)), "CLAIM_NEED", (n) => ({ needId: n.id }), "Claim");
+  const fillAll = () => bulkRun(needs.filter((x) => (x.status === "open" || x.status === "claimed") && !x.offeredBy && myItems.includes(x.commodity)), "OFFER_FILL", (n) => ({ needId: n.id, fromSiteId: dcForSeat }), "Fill");
 
   function rowActions(n: any) {
     const a: any[] = [];
@@ -140,6 +153,7 @@ function NeedsBody({ seat, snap, group }: any) {
           {myZone && <label className="ctrl-chk"><input type="checkbox" checked={zoneOnly} onChange={(e) => setZoneOnly(e.target.checked)} /> Your zone</label>}
           {myItems.length > 0 && <label className="ctrl-chk"><input type="checkbox" checked={myItemsOnly} onChange={(e) => setMyItemsOnly(e.target.checked)} /> Your items</label>}
         </div>
+        {cap && <p className="rs-note" style={{ margin: "2px 0 8px" }}>{cap.noun === "trucks" ? "Trucks" : "Claims"} left this stage: <b>{cap.remaining} of {cap.cap}</b></p>}
         <div className="needs-bulk">
           {isNgo(seat) && myZone && <button className="btn ghost xs" onClick={claimAllZone}>Claim all open needs in your zone</button>}
           {COMPANY_ITEMS[seat] && <button className="btn ghost xs" onClick={fillAll}>Fill all claimed needs for your items</button>}

@@ -5,7 +5,7 @@
 // `coordinated` mode also secures NGO warehouses at Orange (the reference numbers);
 // `policy` is the same flow without that extra.
 import type { GameState, GameAction } from "./engine.js";
-import { applyAction, COLOR_RANK, CLAIM_LAPSE_H, shelterRequirement } from "./engine.js";
+import { applyAction, COLOR_RANK, CLAIM_LAPSE_H, shelterRequirement, capacityRemaining } from "./engine.js";
 import { haversineKm, zoneOf } from "./geo.js";
 
 export type BotMode = "policy" | "coordinated";
@@ -77,12 +77,14 @@ function lastMile(st: GameState) {
 function botClaims(st: GameState) {
   for (const z of st.scn.zones ?? []) {
     for (const n of st.needs) {
+      if (capacityRemaining(st, z.ngo) <= 0) break; // this NGO is out of claims this stage
       if (n.status !== "open" || n.zoneId !== z.id) continue;
       if (z.ngo === "N4" && n.commodity !== "FOD") continue;
       botAct(st, { type: "CLAIM_NEED", actor: z.ngo, payload: { needId: n.id } });
     }
   }
   for (const n of st.needs) {
+    if (capacityRemaining(st, "N1") <= 0) break;
     if (n.status !== "open") continue;
     if (st.t - n.postedT < CLAIM_LAPSE_H) continue;
     botAct(st, { type: "CLAIM_NEED", actor: "N1", payload: { needId: n.id } });
@@ -94,6 +96,7 @@ function botClaims(st: GameState) {
 function botFills(st: GameState) {
   for (const [company, items] of Object.entries(COMPANY_ITEMS)) {
     for (const n of st.needs) {
+      if (capacityRemaining(st, company) <= 0) break; // this company is out of trucks this stage
       if (n.offeredBy || (n.status !== "open" && n.status !== "claimed")) continue;
       if (!items.includes(n.commodity)) continue;
       botAct(st, { type: "OFFER_FILL", actor: company, payload: { needId: n.id } });

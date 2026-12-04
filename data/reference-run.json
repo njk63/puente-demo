@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-04T06:06:02.123Z",
+  "generatedAt": "2026-12-04T08:46:58.456Z",
   "scenario": "Hurricane Delta-26",
   "note": "Deterministic reference run: Puente (coordinated bots) vs. policy vs. Today (no shared needs list) baseline.",
   "headline": {
     "shelterNeedsMetBeforeLandfall": {
-      "puente": 1,
+      "puente": 0.5212765957446809,
       "today": 0
     },
     "trucksStranded": {
@@ -16,85 +16,85 @@
       "today": 0
     },
     "needsFilled": {
-      "puente": 1,
+      "puente": 0.8288288288288288,
       "today": null
     },
     "firstShelterDeliveryH": {
-      "puente": -63.25,
+      "puente": -63,
       "today": 36
     }
   },
   "puente": {
-    "shelterNeedsMetBeforeLandfall": 1,
+    "shelterNeedsMetBeforeLandfall": 0.5212765957446809,
     "perCommodity": {
       "WAT": {
         "need": 336,
-        "met": 336,
-        "pct": 1
+        "met": 189,
+        "pct": 0.5625
       },
       "FOD": {
         "need": 62,
-        "met": 62,
-        "pct": 1
+        "met": 35,
+        "pct": 0.5645161290322581
       },
       "HYG": {
         "need": 24,
-        "met": 24,
-        "pct": 1
+        "met": 13,
+        "pct": 0.5416666666666666
       },
       "NFI": {
         "need": 125,
-        "met": 125,
-        "pct": 1
+        "met": 44,
+        "pct": 0.352
       },
       "GEN": {
         "need": 17,
-        "met": 17,
-        "pct": 1
+        "met": 13,
+        "pct": 0.7647058823529411
       }
     },
     "duplicateDeliveries": 0,
     "trucksStranded": 0,
-    "needsFilled": 1,
+    "needsFilled": 0.8288288288288288,
     "needsPosted": 111,
-    "needsFilledCount": 111,
-    "firstShelterDeliveryH": -63.25
+    "needsFilledCount": 92,
+    "firstShelterDeliveryH": -63
   },
   "policy": {
-    "shelterNeedsMetBeforeLandfall": 1,
+    "shelterNeedsMetBeforeLandfall": 0.5212765957446809,
     "perCommodity": {
       "WAT": {
         "need": 336,
-        "met": 336,
-        "pct": 1
+        "met": 189,
+        "pct": 0.5625
       },
       "FOD": {
         "need": 62,
-        "met": 62,
-        "pct": 1
+        "met": 35,
+        "pct": 0.5645161290322581
       },
       "HYG": {
         "need": 24,
-        "met": 24,
-        "pct": 1
+        "met": 13,
+        "pct": 0.5416666666666666
       },
       "NFI": {
         "need": 125,
-        "met": 125,
-        "pct": 1
+        "met": 44,
+        "pct": 0.352
       },
       "GEN": {
         "need": 17,
-        "met": 17,
-        "pct": 1
+        "met": 13,
+        "pct": 0.7647058823529411
       }
     },
     "duplicateDeliveries": 0,
     "trucksStranded": 0,
-    "needsFilled": 1,
+    "needsFilled": 0.8288288288288288,
     "needsPosted": 111,
-    "needsFilledCount": 111,
-    "firstShelterDeliveryH": -63.25
+    "needsFilledCount": 92,
+    "firstShelterDeliveryH": -63
   },
   "today": {
     "shelterNeedsMetBeforeLandfall": 0,

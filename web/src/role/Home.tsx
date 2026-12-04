@@ -10,7 +10,7 @@ import { makeFmtCtx, fmtEvent } from "../format";
 import { STAGE_META, VerifBadge } from "../components/design";
 import { levelForEvent } from "../verification";
 import { useT } from "../i18n";
-import { actionItems, kpis, roleTable, sinceDigest, partnersRich, nextHours, sheltersShort, nextColorEta, type RowAction } from "./data";
+import { actionItems, kpis, roleTable, sinceDigest, partnersRich, nextHours, sheltersShort, nextColorEta, stageCapacity, type RowAction } from "./data";
 import { ActionRows } from "./ActionRows";
 import { RoleMiniMap } from "./RoleMiniMap";
 
@@ -35,6 +35,7 @@ export function Home({ seat }: { seat: string }) {
   const shelters = snap && useShelterTable ? sheltersShort(snap, seat, group === "ngo") : [];
   const genTable = snap && !useShelterTable ? roleTable(snap, seat) : { title: "", head: [], rows: [] };
   const nextC = snap ? nextColorEta(snap) : null;
+  const cap = snap ? stageCapacity(snap, seat) : null;
 
   const fire = async (a: RowAction) => {
     if (a.type === "_goto") { location.href = `/role/${a.payload.module}`; return; }
@@ -65,6 +66,7 @@ export function Home({ seat }: { seat: string }) {
       )}
 
       <h1 className="rs-h1">{ent?.name ?? seat}</h1>
+      {cap && <p className="rs-note" style={{ marginTop: -4 }}>{cap.noun === "trucks" ? "Trucks" : "Claims"} left this stage: <b>{cap.remaining} of {cap.cap}</b></p>}
       {msg && <div className={"home-msg " + (msg.startsWith("✓") ? "ok" : "bad")}>{msg}</div>}
 
       <div className="home-cols">

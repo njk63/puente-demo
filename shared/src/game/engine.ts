@@ -116,6 +116,7 @@ export interface GameState {
   claimedSeats: Set<string>;                // entities played by a person, not a bot
   lastLooked: Record<string, number>;       // per-entity log length at last visit (addition 4)
   uncoveredRaised: Set<string>;
+  usedThisStage: Record<string, number>;    // per-entity OFFER_FILL/CLAIM_NEED count this color; resets when the color changes
   rejectedKeys: Set<string>; // R13: one REJECTED log per (actor, reason, color)
   scheduled: Scheduled[];
   log: GameEvent[];
@@ -148,7 +149,7 @@ export function initGame(scn: Scenario): GameState {
     duplicateCount: 0, strandedTrucks: 0,
     issues: [], bulletins: [], requests: [], needsReview: {},
     heldColor: null, heldPendingColor: null, claimedSeats: new Set(), lastLooked: {},
-    uncoveredRaised: new Set(), rejectedKeys: new Set(),
+    uncoveredRaised: new Set(), usedThisStage: {}, rejectedKeys: new Set(),
     scheduled: [], log: [], seq: 0,
     graph: new RoadGraph(scn, roadStatus), approvedDest, siteById, queuedDuringFreeze: [],
   };
@@ -197,6 +198,14 @@ function emit(st: GameState, actor: string, type: string, payload: any) { st.log
 // ── naming + lookups ──────────────────────────────────────────────────────────
 const isNgo = (id: string) => /^N[1-4]$/.test(id);
 const isCompanyFiller = (id: string) => id === "P1" || id === "P2" || id === "P3";
+// Per-stage capacity (companies: trucks via OFFER_FILL; NGOs: claims via CLAIM_NEED).
+// Absent capacityPerStage means unlimited. Counts live in st.usedThisStage and reset
+// on every color change (see setColor); release/lapse never refund.
+const capacityPerStageOf = (st: GameState, id: string): number | undefined => st.scn.roles.find((r) => r.id === id)?.capacityPerStage;
+export function capacityRemaining(st: GameState, id: string): number {
+  const cap = capacityPerStageOf(st, id);
+  return cap == null ? Infinity : Math.max(0, cap - (st.usedThisStage[id] ?? 0));
+}
 function nameOf(st: GameState, id: string): string { return st.scn.roles.find((r) => r.id === id)?.name ?? id; }
 function commodityLabel(st: GameState, c: string): string { return st.scn.conversions.commodities[c]?.label ?? c; }
 function shelterLabel(st: GameState, shelterId: string): string {
@@ -349,6 +358,7 @@ function setColor(st: GameState, color: ScColor, opts: { force?: boolean; overri
   if (!opts.force && COLOR_RANK[color] < COLOR_RANK[st.color]) return;
   if (color === st.color) return;
   st.color = color;
+  st.usedThisStage = {}; // a new stage refreshes everyone's trucks/claims
   emit(st, "ENGINE", "COLOR", { color });
   const advice = STAGE_ADVICE[color];
   if (opts.override) addBulletin(st, "color", `EOC issued ${color}. Recommended: ${advice}`);
@@ -714,7 +724,10 @@ function doClaimNeed(st: GameState, a: GameAction): ActionResult {
   if (!n) return reject(st, a, "unknown need");
   if (n.status === "claimed") return { ok: false, reason: `${needNo(n.id)} already taken by ${nameOf(st, n.claimedBy!)}` };
   if (n.status !== "open") return { ok: false, reason: `${needNo(n.id)} is ${n.status}` };
+  const cap = capacityPerStageOf(st, a.actor);
+  if (cap != null && (st.usedThisStage[a.actor] ?? 0) >= cap) return reject(st, a, `No claims left this stage (${cap} of ${cap} used)`);
   n.status = "claimed"; n.claimedBy = a.actor; n.claimedT = n.lastUpdateT = st.t; n.recommendedTo = undefined;
+  st.usedThisStage[a.actor] = (st.usedThisStage[a.actor] ?? 0) + 1;
   emit(st, a.actor, "NEED_CLAIMED", { needId: n.id, by: a.actor });
   dispatchReadyFills(st);
   return { ok: true, needId: n.id };
@@ -765,7 +778,10 @@ function doOfferFill(st: GameState, a: GameAction): ActionResult {
   if (n.offeredBy) return reject(st, a, "that need already has a supplier");
   const fromSiteId = a.payload?.fromSiteId ?? companyDefaultSite(st, a.actor);
   if (!fromSiteId || !st.siteById.get(fromSiteId)) return reject(st, a, "no source site for this company");
+  const cap = capacityPerStageOf(st, a.actor);
+  if (cap != null && (st.usedThisStage[a.actor] ?? 0) >= cap) return reject(st, a, `No trucks left this stage (${cap} of ${cap} used)`);
   n.offeredBy = a.actor; n.fromSiteId = fromSiteId; n.blockedReason = undefined;
+  st.usedThisStage[a.actor] = (st.usedThisStage[a.actor] ?? 0) + 1;
   emit(st, a.actor, "NEED_OFFERED", { needId: n.id, by: a.actor, from: fromSiteId });
   dispatchReadyFills(st);
   return { ok: true, needId: n.id };
