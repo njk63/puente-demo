@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { entityById } from "@one-list/shared";
 import { useStore } from "../store";
 import { sitesOnce } from "../api";
 import { BridgeLogo } from "./BridgeLogo";
@@ -14,6 +15,13 @@ export function Topbar() {
   const select = useStore((s) => s.select);
   const meta = useStore((s) => s.meta)!;
   const [q, setQ] = useState("");
+
+  // A way back to where you came from. A seated player (seat saved in sessionStorage,
+  // the same key gameStore uses) returns to their role console; otherwise the map
+  // offers the facilitator's Control page. Without this, "Map" from a role page or
+  // Control was a one-way trip.
+  const seat = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("puente.seat") : null;
+  const seatName = seat ? (entityById(seat)?.name ?? seat) : null;
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
@@ -49,6 +57,9 @@ export function Topbar() {
         ))}
       </div>
       <div className="ex-links">
+        {seatName
+          ? <a className="pillbox" href="/role">← {seatName}</a>
+          : <a className="pillbox" href="/control">Control</a>}
         <a className="pillbox" href="/about">About</a>
         <a className="pillbox" href="/admin">Admin</a>
       </div>
