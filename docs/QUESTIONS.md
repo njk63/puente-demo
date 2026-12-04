@@ -3,6 +3,23 @@
 Each item: the question, the default I applied, and where it lives (`// Q<n>` in code).
 I applied the §18 decision or the most conservative spec reading and kept going.
 
+## Revision (REVISION.md, Dec 3; defaults taken, flag if you disagree)
+
+- **RV1 — V1+V2 in one commit.** V1 (remove pledges/offers/commitments/recall/receipts/holdings/stock) and
+  V2 (add the needs model) are the same `shared/src/game/engine.ts` rewrite and can't compile independently, so
+  they are one commit. The other V-items stay separate commits as asked.
+- **RV2 — `policy` bot mode.** REVISION details one bot behavior set and says only that *coordinated* additionally
+  secures NGO warehouses at Orange. So `policy` runs the same claim→fill→deliver flow **minus** securing warehouses
+  (its only documented difference). Reference run reports coordinated vs policy vs today.
+- **RV3 — Intermediate commits may not build.** The engine rewrite lands before the scenario-data (V3), zones (V4),
+  and scores/bots/timeline (V5) items, so `shared` only typechecks green again at V5. Each V-commit is a checkpoint;
+  the tree is verified green after V5. Web (V6–V11) breaks throughout, as REVISION expects.
+- **RV4 — Need `people`.** AI needs carry the shelter's occupancy estimate as `people` (there is no per-commodity
+  people figure); the per-commodity `qty` comes from `computeNeeds`. Human-submitted needs compute `qty` from the
+  `people` on the payload.
+- **RV5 — Internal goods tracking.** `st.stock` is kept (not seeded) purely as the internal goods-at-site ledger so
+  the NGO last mile can move what a fill delivered; it is never exposed as "stock" in any snapshot.
+
 ## Merge decisions (Puente steps 0–6; defaults taken, flag if you disagree)
 
 - **Q7 — Explore light / projector dark.** DESIGN.md text says "same style on every map," but the two

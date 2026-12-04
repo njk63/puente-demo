@@ -5,9 +5,56 @@
 import type { Scenario, ScCommodity } from "../scenario.js";
 import { trackAtH, haversineKm } from "./geo.js";
 
-const SHELTER_COMMODITIES: ScCommodity[] = ["WAT", "FOD", "HYG", "NFI", "GEN"];
+export const SHELTER_COMMODITIES: ScCommodity[] = ["WAT", "FOD", "HYG", "NFI", "GEN"];
 
 export interface ShelterNeed { shelterId: string; byCommodity: Record<string, number>; occupancy: number }
+
+// ── Need records (REVISION §A) ───────────────────────────────────────────────
+// A Need replaces pledges, commitments, offers, and receipts. The AI posts the
+// first estimate per shelter × commodity; the EOC and NGOs validate and amend;
+// NGOs claim; companies fill and deliver to the NGO that claimed it.
+export type NeedStatus = "awaiting_eoc" | "open" | "claimed" | "filled";
+export type NeedReview = "ai_estimate" | "validated" | "awaiting_eoc" | "not_reviewed";
+export type NeedConfidence = "High" | "Medium" | "Low" | "Reported";
+
+export interface Need {
+  id: string;            // "ND1", "ND2" … in posting order; shown to people as "#1", "#2"
+  shelterId: string; zoneId: string; commodity: ScCommodity; qty: number; people: number;
+  source: string;        // "AI" | "G1" | "N1".."N4"  (who created it)
+  review: NeedReview; status: NeedStatus;
+  claimedBy?: string; claimedT?: number; lastUpdateT?: number;
+  offeredBy?: string; fromSiteId?: string; blockedReason?: string;  // company that will fill it
+  toSiteId?: string; shipmentId?: string; filledT?: number;         // receiving NGO site, shipment
+  deliveredT?: number;   // NGO last mile to the shelter done
+  recommendedTo?: string; amendedBy?: string[];
+  confidence: NeedConfidence;  // AI needs: from data quality; human needs: "Reported"
+  postedT: number;
+}
+
+// The zone a shelter belongs to (REVISION V4). Undefined if it is in no zone.
+export function zoneOfShelter(scn: Scenario, shelterId: string) {
+  return (scn.zones ?? []).find((z) => z.shelters.includes(shelterId));
+}
+
+// AI-need confidence from data quality (REVISION §A): "High" if the shelter's
+// municipality has a census population in the scenario, "Low" if it is null, and
+// one step lower for AI updates posted after a forecast change ("Low" stays "Low").
+export function aiConfidence(scn: Scenario, shelterId: string, afterForecastChange: boolean): NeedConfidence {
+  const site = scn.sites.find((s) => s.id === shelterId);
+  const muni = scn.municipalities.find((m) => m.code === site?.municipality || m.name === site?.municipality);
+  let c: NeedConfidence = muni && muni.population != null ? "High" : "Low";
+  if (afterForecastChange) c = c === "High" ? "Medium" : "Low";
+  return c;
+}
+
+// Pallets for a human-submitted need of `people` people (REVISION §A): GEN is one
+// per 600 people (min 1); the rest use the §6.5 per-person-72h ÷ pallet-units rule.
+export function qtyFromPeople(scn: Scenario, commodity: ScCommodity, people: number): number {
+  if (commodity === "GEN") return Math.max(1, Math.ceil(people / 600));
+  const cc = scn.conversions.commodities[commodity];
+  if (!cc) return 0;
+  return Math.ceil((people * cc.perPerson72h) / cc.palletUnits);
+}
 
 export function occupancyFactor(scn: Scenario, category: number): number {
   const f = scn.conversions.occupancyFactor;

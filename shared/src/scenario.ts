@@ -43,6 +43,11 @@ const Inject = z.object({
   effects: z.array(z.record(z.any())),
 });
 const Role = z.object({ id: z.string(), name: z.string(), actor: Actor, table: z.string() });
+// Zones (REVISION V4): one NGO per zone; zones scope the default view on role pages
+// and the dashed outlines on the Map. Anyone may still claim anywhere.
+const Zone = z.object({
+  id: z.string(), name: z.string(), shelters: z.array(z.string()).min(1), ngo: z.string(),
+});
 
 export const ScenarioSchema = z.object({
   meta: z.object({ name: z.string(), illustrative: z.literal(true), badge: z.string() }),
@@ -66,10 +71,14 @@ export const ScenarioSchema = z.object({
   }),
   injects: z.array(Inject),
   roles: z.array(Role),
+  // Zones carry the JSON data from V4; optional+default so the schema loads before
+  // that data lands (the engine treats an empty list as "no zones").
+  zones: z.array(Zone).optional().default([]),
   assumptions: z.array(z.string()),
 });
 
 export type Scenario = z.infer<typeof ScenarioSchema>;
+export type ScZone = z.infer<typeof Zone>;
 export type ScColor = z.infer<typeof Color>;
 export type ScCommodity = z.infer<typeof Commodity>;
 

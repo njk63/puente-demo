@@ -7,7 +7,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   loadScenario, initGame, advanceTo, applyAction, fireInject, frameOf, score, todayBaseline,
-  botTick, shipmentVerification, shipmentStatusWords, seedDiscrepancyDemo, JOINABLE_IDS, canActAs,
+  botTick, shipmentVerification, shipmentStatusWords, JOINABLE_IDS, canActAs,
   serializeState, deserializeState,
   type GameState, type GameAction, type Scenario, type BotMode,
 } from "@one-list/shared";
@@ -22,7 +22,7 @@ export class GameRoom {
   rate = 3;            // game-hours per real minute (§5.3 default)
   playing = false;
   botsOn = true;       // bots fill empty seats (team-run, no phones)
-  mode: BotMode = "pact-ideal";
+  mode: BotMode = "coordinated";
   runId = "run-1";
   // Player seats (MERGE-PLAN "Joining"): an entity is "claimed" when a browser holds
   // its seat; that entity is then played by the person, not a bot, and only that
@@ -162,7 +162,6 @@ export class GameRoom {
   }
 
   fireInjectNow(id: string) { fireInject(this.st, id); this.commit(); }
-  extraDiscrepancy() { seedDiscrepancyDemo(this.st); this.commit(); }
   freeze(h: number) { applyAction(this.st, { type: "FREEZE", actor: "CONTROL", payload: { hours: h } }); this.commit(); }
   unfreeze() { applyAction(this.st, { type: "UNFREEZE", actor: "CONTROL" }); this.commit(); }
 
@@ -178,18 +177,16 @@ export class GameRoom {
       today: todayBaseline(this.scn),
       log: this.st.log.slice(-200),
       logLen: this.st.log.length,
-      pledges: this.st.scn.pledges.map((p) => ({ ...p, status: this.st.pledges[p.id]?.status, response: this.st.commitmentResponses[p.id] })),
+      needs: this.st.needs,
+      zones: this.st.scn.zones ?? [],
       issues: this.st.issues,
-      offers: this.st.offers,
       requests: this.st.requests,
-      needsReview: this.st.needsReview,
-      recallDecision: this.st.recallDecision,
       seats: [...this.seats.entries()].map(([entity, s]) => ({ entity, name: s.name })),
       lastLooked: this.st.lastLooked,
       bulletins: this.st.bulletins.slice(-12),
       shipments: this.st.shipments.map((s) => ({
         id: s.id, actor: s.actor, ownerRole: s.ownerRole, commodity: s.commodity, qty: s.qty,
-        from: s.fromSiteId, to: s.toSiteId, status: s.status, receivedQty: s.receivedQty,
+        from: s.fromSiteId, to: s.toSiteId, status: s.status, needId: s.needId,
         verification: shipmentVerification(this.st, s), statusWords: shipmentStatusWords(this.st, s),
       })),
       roles: this.scn.roles,
