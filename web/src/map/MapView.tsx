@@ -168,7 +168,8 @@ export function MapView() {
     m.addLayer({ id: "summary-line", type: "line", source: "summary-area", paint: { "line-color": "rgba(255,255,255,0.7)", "line-width": 1.5, "line-dasharray": [2, 1] } });
 
     // sites (clustered)
-    m.addSource("sites", { type: "geojson", data: sites, cluster: true, clusterRadius: 46, clusterMaxZoom: 6 });
+    // Loosen clustering so single entities appear from ~zoom 5 (REVISION §D.1).
+    m.addSource("sites", { type: "geojson", data: sites, cluster: true, clusterRadius: 32, clusterMaxZoom: 4 });
     m.addLayer({ id: "clusters", type: "circle", source: "sites", filter: ["has", "point_count"],
       paint: { "circle-color": "rgba(28,31,36,.85)", "circle-stroke-color": "rgba(255,255,255,.35)", "circle-stroke-width": 1,
         "circle-radius": ["step", ["get", "point_count"], 14, 50, 18, 500, 24, 2000, 30] } });
