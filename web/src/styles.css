@@ -287,7 +287,7 @@ a { color: var(--ngo); }
 .role-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .role-grp-l { font-size: 12px; color: var(--haze); width: 72px; flex: none; }
 .role-tab { background: rgba(255,255,255,.06); color: var(--haze); border: 0; border-radius: var(--r-pill); padding: 4px 11px; font-size: 12.5px; cursor: pointer; font-family: var(--font-ui); }
-.role-tab.on { background: var(--ink); color: #1B1D20; font-weight: 600; }
+.role-tab.on { background: var(--ink); color: #fff; font-weight: 600; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
 .logfeed { max-height: 240px; overflow: auto; font-size: 13px; }
 .logrow { padding: 3px 0; border-bottom: 1px solid var(--line); }
