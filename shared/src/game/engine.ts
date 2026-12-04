@@ -548,7 +548,9 @@ function doLandfall(st: GameState) {
 export interface ActionResult { ok: boolean; reason?: string; shipmentId?: string; needId?: string }
 export function applyAction(st: GameState, a: GameAction): ActionResult {
   // During the outage (inject 4), player actions queue and post on unfreeze.
-  if (st.frozen && a.actor !== "CONTROL" && a.type !== "UNFREEZE") {
+  // The EOC's SEDENA ruling is exempt: the EOC sits outside the outage zone, and the
+  // room votes on it at landfall, so it must apply (and show) at once, not on unfreeze.
+  if (st.frozen && a.actor !== "CONTROL" && a.type !== "UNFREEZE" && a.type !== "ROUTING_DECISION") {
     st.queuedDuringFreeze.push(a); return { ok: true, reason: "queued (frozen)" };
   }
   switch (a.type) {

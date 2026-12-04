@@ -64,7 +64,7 @@ export function StageTimeline({ nowH, playing, onToggle }: { nowH: number; playi
       <div className="bar">
         {STAGES.map(([n, a, b, v]) => {
           const cls = b <= nowH ? "past" : a <= nowH && nowH < b ? "now" : "";
-          return <div key={n} className={"seg " + cls} style={{ width: (pct(b) - pct(a)) + "%", background: `var(${v})`, color: n === "Yellow" ? "var(--stage-ink-on-yellow)" : undefined }}>{b - a >= 12 ? n : ""}</div>;
+          return <div key={n} className={"seg " + cls} style={{ width: (pct(b) - pct(a)) + "%", background: `var(${v})`, color: n === "Yellow" ? "var(--stage-ink-on-yellow)" : undefined }}>{b - a >= 6 ? n : ""}</div>;
         })}
         <div className="ph" style={{ left: pct(nowH) + "%" }}>
           <div className="bubble num">{fmtH(nowH)}, {dayTime(nowH)}</div>

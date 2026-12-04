@@ -31,7 +31,7 @@ export function Projector() {
   const f = snap.frame;
   const ctx = makeFmtCtx(snap);
   const activeInject = snap.injectsFired.length ? snap.injects.find((i: any) => i.id === snap.injectsFired[snap.injectsFired.length - 1]) : null;
-  const listRows = snap.log.filter((e) => LIST_TYPES.includes(e.type)).slice(-2).reverse();
+  const listRows = snap.log.filter((e) => LIST_TYPES.includes(e.type)).slice(-4).reverse();
   const tickerLines = snap.log.slice(-8).reverse().map((e) => fmtEvent(e, ctx));
   const open = Math.max(0, (f.needsPosted ?? 0) - (f.needsClaimed ?? 0) - (f.needsFilled ?? 0));
 

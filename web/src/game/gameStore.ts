@@ -33,6 +33,7 @@ interface GameState {
   connected: boolean;
   pin: string;
   seat: string | null;                 // the entity this browser is seated as
+  since: number | null;                // log position for "Since you last looked", captured before this page marks it
   setPin: (p: string) => void;
   connect: () => void;
   control: (type: string, payload?: any) => Promise<{ ok: boolean; reason?: string; error?: string }>;
@@ -43,7 +44,7 @@ interface GameState {
   playerAct: (type: string, payload?: any) => Promise<{ ok: boolean; reason?: string }>;
 }
 
-const SEAT_KEY = "puente.seat", NAME_KEY = "puente.name", PIN_KEY = "puente.pin";
+const SEAT_KEY = "puente.seat", NAME_KEY = "puente.name", PIN_KEY = "puente.pin", RUN_KEY = "puente.run";
 // The Control page gates every facilitator action on this PIN. It starts at the
 // server default ("0000") so a fresh Control page works out of the box; a custom PIN
 // the facilitator types is remembered across reloads. (An empty PIN meant every
@@ -51,28 +52,42 @@ const SEAT_KEY = "puente.seat", NAME_KEY = "puente.name", PIN_KEY = "puente.pin"
 const initialPin = (() => { try { return localStorage.getItem(PIN_KEY) ?? "0000"; } catch { return "0000"; } })();
 
 export const useGame = create<GameState>((set, get) => ({
-  socket: null, snap: null, connected: false, pin: initialPin, seat: null,
+  socket: null, snap: null, connected: false, pin: initialPin, seat: null, since: null,
   setPin: (p) => { try { localStorage.setItem(PIN_KEY, p); } catch { /* storage unavailable */ } set({ pin: p }); },
   connect: () => {
     if (get().socket) return;
     const socket = io({ transports: ["websocket", "polling"] });
-    // Re-claim the saved seat (server ties seats to the socket, so a fresh socket —
-    // or a server-side seat release like Control's "Start a new run" — must re-join).
-    // MERGE-PLAN "Joining". Guarded so overlapping state updates don't join-storm.
-    let rejoining = false;
-    const rejoinSaved = () => {
+    // Seats are tied to the socket AND the run. A page re-claims its saved seat after a
+    // dropped connection in the same run; after "Start a new run" (new runId) it drops
+    // the seat and goes back to /join, so a forgotten tab can't keep a bot switched off.
+    let rejoining = false, needRejoin = false, lookedSent = false;
+    const dropSeat = (why: string) => {
+      sessionStorage.removeItem(SEAT_KEY); sessionStorage.removeItem(RUN_KEY);
+      set({ seat: null });
+      if (location.pathname.startsWith("/role")) location.href = `/join?${why}=1`;
+    };
+    const rejoinSaved = (snap: GameSnap) => {
       const saved = sessionStorage.getItem(SEAT_KEY);
       if (!saved || rejoining) return;
+      if (sessionStorage.getItem(RUN_KEY) !== snap.runId) { dropSeat("newrun"); return; }
       rejoining = true;
-      socket.emit("join", { entity: saved, name: sessionStorage.getItem(NAME_KEY) ?? "" }, (r: any) => { rejoining = false; if (r?.ok) set({ seat: saved }); });
+      socket.emit("join", { entity: saved, name: sessionStorage.getItem(NAME_KEY) ?? "", runId: snap.runId }, (r: any) => {
+        rejoining = false;
+        if (r?.ok) { set({ seat: saved }); if (!lookedSent) { lookedSent = true; socket.emit("looked"); } }
+        else if (r?.reason === "new run") dropSeat("newrun");
+      });
     };
-    socket.on("connect", () => { set({ connected: true }); rejoinSaved(); });
+    socket.on("connect", () => { set({ connected: true }); needRejoin = true; });
     socket.on("disconnect", () => set({ connected: false }));
+    socket.on("kicked", () => dropSeat("freed"));
     socket.on("state", (snap: GameSnap) => {
-      // If the server dropped our seat (new run, or a sweep freed it) while this page
-      // stayed open, silently re-claim it so the next click isn't "join a seat first".
       const saved = sessionStorage.getItem(SEAT_KEY);
-      if (saved && Array.isArray(snap?.seats) && !snap.seats.some((s) => s.entity === saved)) rejoinSaved();
+      if (saved) {
+        const held = Array.isArray(snap?.seats) && snap.seats.some((s) => s.entity === saved);
+        if (needRejoin || !held || sessionStorage.getItem(RUN_KEY) !== snap.runId) { needRejoin = false; rejoinSaved(snap); }
+        // "Since you last looked": take the previous visit's mark once, then mark this visit.
+        if (!lookedSent && get().since == null && sessionStorage.getItem(RUN_KEY) === snap.runId) set({ since: snap.lastLooked?.[saved] ?? null });
+      }
       set({ snap });
     });
     set({ socket });
@@ -84,18 +99,22 @@ export const useGame = create<GameState>((set, get) => ({
     if (!socket) return resolve({ ok: false, error: "not connected" });
     socket.emit("control", { pin, type, payload }, (r: any) => resolve(r ?? { ok: true }));
   }),
-  join: (entity, name) => new Promise((resolve) => {
+  join: (entity, name) => new Promise(async (resolve) => {
     const { socket } = get();
     if (!socket) return resolve({ ok: false, reason: "not connected" });
-    socket.emit("join", { entity, name }, (r: any) => {
-      if (r?.ok) { sessionStorage.setItem(SEAT_KEY, entity); sessionStorage.setItem(NAME_KEY, name ?? ""); set({ seat: entity }); }
+    // The join must name the current run; wait briefly for the first snapshot.
+    for (let i = 0; i < 50 && !get().snap; i++) await new Promise((r) => setTimeout(r, 100));
+    const runId = get().snap?.runId;
+    if (!runId) return resolve({ ok: false, reason: "still connecting, try again" });
+    socket.emit("join", { entity, name, runId }, (r: any) => {
+      if (r?.ok) { sessionStorage.setItem(SEAT_KEY, entity); sessionStorage.setItem(NAME_KEY, name ?? ""); sessionStorage.setItem(RUN_KEY, runId ?? ""); set({ seat: entity }); }
       resolve(r ?? { ok: false });
     });
   }),
   leave: () => {
     const { socket } = get();
     socket?.emit("leave");
-    sessionStorage.removeItem(SEAT_KEY); sessionStorage.removeItem(NAME_KEY);
+    sessionStorage.removeItem(SEAT_KEY); sessionStorage.removeItem(NAME_KEY); sessionStorage.removeItem(RUN_KEY);
     set({ seat: null });
   },
   looked: () => get().socket?.emit("looked"),
@@ -111,7 +130,7 @@ export const useGame = create<GameState>((set, get) => ({
       // The server dropped our seat (e.g. Control's "Start a new run") but this page
       // is still open — re-join the saved seat and retry the action once.
       if (r?.reason === "join a seat first") {
-        socket.emit("join", { entity: seat, name: sessionStorage.getItem(NAME_KEY) ?? "" }, (jr: any) => {
+        socket.emit("join", { entity: seat, name: sessionStorage.getItem(NAME_KEY) ?? "", runId: sessionStorage.getItem(RUN_KEY) ?? "" }, (jr: any) => {
           if (jr?.ok) { set({ seat }); send(seat, resolve); }
           else resolve(r); // couldn't re-seat (e.g. taken by someone else) — surface the original error
         });

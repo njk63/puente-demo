@@ -57,8 +57,8 @@ export function RoleShell({ seat, active, children }: { seat: string; active: Mo
         </a>
         <span className="spacer" />
         <button className="rs-lang" title="English / Español" onClick={() => setLang(lang === "en" ? "es" : "en")}>{lang === "en" ? "ES" : "EN"}</button>
-        <button className="rs-bell" title={t("Notifications")}><Icon name="bell" /><Badge count={rv.totalActions} /></button>
-        <button className="rs-user" onClick={() => { leave(); location.href = "/join"; }} title={t("Change role")}>
+        <a className="rs-bell" href="/role#needs-your-action" title={t("Needs your action")}><Icon name="bell" /><Badge count={rv.totalActions} /></a>
+        <button className="rs-user" onClick={() => { if (confirm(`Leave ${ent?.name ?? "this role"} and pick another role?`)) { leave(); location.href = "/join"; } }} title={t("Change role")}>
           <span className="rs-avatar" style={{ background: accent }}><Icon name="user" /></span>
           <span className="rs-who"><b>{ent?.name ?? seat}</b><span>{t(GROUP_LABEL[group])}</span></span>
         </button>

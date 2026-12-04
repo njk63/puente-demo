@@ -2,7 +2,7 @@
 // Requests & Bulletins, Key Contacts, Forecast & Alerts. One component per module,
 // configured by role. The "Needs your action" rows reuse the tested actionItems; the
 // records below are pulled from the live snap filtered to this entity.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { entityById, groupOf, ROLE_GROUPS, JOINABLE_ENTITIES } from "@one-list/shared";
 import { useGame } from "../game/gameStore";
 import { makeFmtCtx, fmtEvent, commodityLabel, titleStages } from "../format";
@@ -67,7 +67,16 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 // ── Needs ───────────────────────────────────────────────────────────────────────
+// Phones: the action column moves next to the need number so Claim / Fill / Deliver
+// are on screen without swiping the table sideways.
+function useNarrow(px = 600) {
+  const [n, setN] = useState(() => typeof window !== "undefined" && window.matchMedia(`(max-width: ${px}px)`).matches);
+  useEffect(() => { const m = window.matchMedia(`(max-width: ${px}px)`); const f = () => setN(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [px]);
+  return n;
+}
+
 function NeedsBody({ seat, snap, group }: any) {
+  const narrow = useNarrow();
   const { fire, banner, say } = useRoleAction();
   const cap = stageCapacity(snap, seat);
   const ctx = snap ? makeFmtCtx(snap) : null;
@@ -87,6 +96,7 @@ function NeedsBody({ seat, snap, group }: any) {
 
   const dcForSeat = (snap?.sites ?? []).find((s: any) => s.role === seat && s.kind === "dc")?.id;
   const [fillFrom, setFillFrom] = useState<Record<string, string>>({});
+  const [recTo, setRecTo] = useState<Record<string, string>>({});
 
   // Bulk claim/fill: stop as soon as this stage's claims/trucks run out and report
   // how many went through (the engine enforces the cap; this keeps the UI honest).
@@ -101,7 +111,7 @@ function NeedsBody({ seat, snap, group }: any) {
     say(`${done > 0 ? "✓" : "✗"} ${done} of ${targets.length} went through${stopped ? ` — out of ${cap?.noun ?? "capacity"} this stage` : ""}`);
   };
   const claimAllZone = () => bulkRun(needs.filter((x) => x.status === "open" && (!myZone || x.zoneId === myZone.id)), "CLAIM_NEED", (n) => ({ needId: n.id }), "Claim");
-  const fillAll = () => bulkRun(needs.filter((x) => (x.status === "open" || x.status === "claimed") && !x.offeredBy && myItems.includes(x.commodity)), "OFFER_FILL", (n) => ({ needId: n.id, fromSiteId: dcForSeat }), "Fill");
+  const fillAll = () => bulkRun(needs.filter((x) => x.status === "claimed" && !x.offeredBy && myItems.includes(x.commodity)), "OFFER_FILL", (n) => ({ needId: n.id, fromSiteId: dcForSeat }), "Fill");
 
   function rowActions(n: any) {
     const a: any[] = [];
@@ -119,7 +129,7 @@ function NeedsBody({ seat, snap, group }: any) {
       }
       if (n.status !== "filled") a.push(<button key="am" className="btn ghost xs" onClick={() => amend(n)}>Amend</button>);
     } else if (COMPANY_ITEMS[seat]) {
-      if (!n.offeredBy && (n.status === "open" || n.status === "claimed")) {
+      if (!n.offeredBy && n.status === "claimed") {
         a.push(
           <span key="f" className="responder">
             <select value={fillFrom[n.id] ?? dcForSeat ?? ""} onChange={(e) => setFillFrom((d) => ({ ...d, [n.id]: e.target.value }))}>
@@ -128,20 +138,28 @@ function NeedsBody({ seat, snap, group }: any) {
             <button className="btn xs" onClick={() => fire("OFFER_FILL", { needId: n.id, fromSiteId: fillFrom[n.id] ?? dcForSeat }, "Fill")}>Fill</button>
           </span>
         );
-      } else if (n.offeredBy === seat) a.push(<span key="w" className="muted xs">{n.blockedReason ?? (n.status === "filled" ? "filled" : "en route")}</span>);
+      } else if (n.offeredBy === seat) a.push(<span key="w" className="muted xs">{n.blockedReason ?? (n.status === "filled" ? "filled" : n.status === "open" ? "waiting for an NGO to claim" : "en route")}</span>);
       else if (n.status === "claimed" && !n.offeredBy) a.push(<span key="w" className="muted xs">waiting for a supplier</span>);
       else if (n.status === "open") a.push(<span key="w" className="muted xs">waiting for an NGO to claim</span>);
     } else if (seat === "G1") {
       if (n.review !== "validated") a.push(<button key="v" className="btn xs" onClick={() => fire("VALIDATE_NEED", { needId: n.id }, "Validate")}>Validate</button>);
       if (n.status !== "filled") {
         a.push(<button key="am" className="btn ghost xs" onClick={() => amend(n)}>Amend</button>);
-        a.push(<button key="re" className="btn ghost xs" onClick={() => recommend(n)}>Recommend</button>);
+        a.push(
+          <span key="re" className="responder">
+            <select value={recTo[n.id] ?? (myZoneNgo(n) ?? "N1")} onChange={(e) => setRecTo((d) => ({ ...d, [n.id]: e.target.value }))}>
+              {["N1", "N2", "N3", "N4"].map((g) => <option key={g} value={g}>{ctx ? ctx.roleName(g) : g}</option>)}
+            </select>
+            <button className="btn ghost xs" onClick={() => fire("RECOMMEND_NEED", { needId: n.id, to: recTo[n.id] ?? (myZoneNgo(n) ?? "N1") }, "Recommend")}>Recommend</button>
+          </span>
+        );
       }
     }
     return a.length ? a : <span className="muted xs">—</span>;
   }
   function amend(n: any) { const q = window.prompt("New quantity (pallets):", String(n.qty)); if (q && +q > 0) fire("AMEND_NEED", { needId: n.id, qty: +q }, "Amend"); }
-  function recommend(n: any) { const to = window.prompt("Recommend to which NGO? (N1 Cruz Roja, N2 Red BAMX, N3 Cáritas, N4 WCK)", "N1"); if (to) fire("RECOMMEND_NEED", { needId: n.id, to: to.trim().toUpperCase() }, "Recommend"); }
+  // Default the recommendation to the NGO whose zone the shelter is in.
+  function myZoneNgo(n: any): string | undefined { return (snap?.zones ?? []).find((z: any) => z.id === n.zoneId)?.ngo; }
 
   const viewOnly = seat === "G3" || seat === "G4" || seat === "P4";
 
@@ -166,21 +184,23 @@ function NeedsBody({ seat, snap, group }: any) {
         </div>
         <div style={{ overflowX: "auto" }}>
           <table className="home-table needs-table">
-            <thead><tr><th>#</th><th>Shelter (zone)</th><th>Item</th><th>Qty (~ppl)</th><th>Conf.</th><th>Source</th><th>Review</th><th>Status</th><th>Supplier</th>{!viewOnly && <th>Action</th>}</tr></thead>
+            <thead><tr><th>#</th>{narrow && <th>Item</th>}{narrow && !viewOnly && <th>Action</th>}<th>Shelter (zone)</th>{!narrow && <th>Item</th>}<th>Qty (~ppl)</th><th>Conf.</th><th>Source</th><th>Review</th><th>Status</th><th>Supplier</th>{!narrow && !viewOnly && <th>Action</th>}</tr></thead>
             <tbody>
               {rows.length === 0 && <tr><td colSpan={viewOnly ? 9 : 10} className="rs-note">No needs match this filter.</td></tr>}
               {rows.map((n: any) => (
                 <tr key={n.id}>
                   <td>{n.id.replace(/^ND/, "#")}</td>
+                  {narrow && <td>{ctx ? ctx.commodityLabel(n.commodity) : commodityLabel(n.commodity)}</td>}
+                  {narrow && !viewOnly && <td className="btns" style={{ gap: 4 }}>{rowActions(n)}</td>}
                   <td>{siteWords((snap?.sites ?? []).find((s: any) => s.id === n.shelterId)?.name ?? n.shelterId)}<span className="muted"> {zoneShort(snap, n.zoneId)}</span></td>
-                  <td>{ctx ? ctx.commodityLabel(n.commodity) : commodityLabel(n.commodity)}</td>
+                  {!narrow && <td>{ctx ? ctx.commodityLabel(n.commodity) : commodityLabel(n.commodity)}</td>}
                   <td>{needQtyPeople(n)}</td>
                   <td>{confidenceLabel(n)}</td>
                   <td>{ctx ? needSourceLabel(n, ctx.roleName) : n.source}</td>
                   <td>{needReviewLabel(n)}</td>
                   <td>{ctx ? needStatusLabel(n, ctx.roleName) : n.status}</td>
                   <td>{ctx ? needSupplierLabel(n, ctx.roleName) : "—"}</td>
-                  {!viewOnly && <td className="btns" style={{ gap: 4, flexWrap: "wrap" }}>{rowActions(n)}</td>}
+                  {!narrow && !viewOnly && <td className="btns" style={{ gap: 4, flexWrap: "wrap" }}>{rowActions(n)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -204,7 +224,7 @@ function SubmitNeedForm({ snap, fire, label }: any) {
       <select value={commodity} onChange={(e) => setCommodity(e.target.value)}>{COMMODITIES.map((c) => <option key={c} value={c}>{commodityLabel(c)}</option>)}</select>
       <input type="number" min={1} value={people} onChange={(e) => setPeople(+e.target.value)} style={{ width: 90 }} placeholder="people" />
       <input value={note} placeholder="note (optional)" onChange={(e) => setNote(e.target.value)} style={{ minWidth: 160 }} />
-      <button className="btn" onClick={() => fire("SUBMIT_NEED", { shelterId, commodity, people, note }, label)}>{t(label)}</button>
+      <button className="btn" disabled={!(people >= 1)} onClick={() => fire("SUBMIT_NEED", { shelterId, commodity, people, note }, label)}>{t(label)}</button>
     </div>
   </Card>;
 }

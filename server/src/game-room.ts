@@ -88,14 +88,16 @@ export class GameRoom {
   // must get their own seat back without waiting for the dead socket to time out. The
   // latest claimer wins; the displaced socket's mapping is dropped, so it can no longer
   // act until it re-claims. (Lowered ping timeouts in index.ts clear dead sockets too.)
-  claim(socketId: string, entity: string, name: string): { ok: boolean; reason?: string; entity?: string } {
+  claim(socketId: string, entity: string, name: string, runId?: string): { ok: boolean; reason?: string; entity?: string } {
     if (!JOINABLE_IDS.includes(entity)) return { ok: false, reason: "unknown entity" };
+    // A tab left open from an earlier run must not take its seat back after "Start a
+    // new run" (its bot would never play). Joins carry the run they were made in.
+    if (runId !== this.runId) return { ok: false, reason: "new run" };
     this.releaseSocket(socketId, true); // a browser holds one seat at a time
     for (const [sid, ent] of this.socketSeat) if (ent === entity && sid !== socketId) this.socketSeat.delete(sid); // take over from a stale socket
     this.seats.set(entity, { name: name?.trim() || "" });
     this.socketSeat.set(socketId, entity);
     this.st.claimedSeats.add(entity);
-    this.markLooked(entity);
     this.onChange();
     return { ok: true, entity };
   }
@@ -107,8 +109,18 @@ export class GameRoom {
     if (![...this.socketSeat.values()].includes(entity)) { this.seats.delete(entity); this.st.claimedSeats.delete(entity); }
     if (!quiet) this.onChange();
   }
+  // Control "Free seat": drop every socket holding this entity so its bot plays again.
+  // Returns the dropped socket ids so the server can tell those pages to re-join.
+  freeEntity(entity: string): string[] {
+    const dropped = [...this.socketSeat.entries()].filter(([, e]) => e === entity).map(([sid]) => sid);
+    for (const sid of dropped) this.socketSeat.delete(sid);
+    this.seats.delete(entity); this.st.claimedSeats.delete(entity);
+    this.onChange();
+    return dropped;
+  }
   seatOf(socketId: string): string | null { return this.socketSeat.get(socketId) ?? null; }
-  markLooked(entity: string) { this.st.lastLooked[entity] = this.st.log.length; }
+  // Next event seq, not log length: scheduled items share the counter, so they diverge.
+  markLooked(entity: string) { this.st.lastLooked[entity] = this.st.seq; }
 
   // A player's action: allowed only if the socket holds that entity's seat and the
   // action's actor IS that entity (MERGE-PLAN "a player cannot change another

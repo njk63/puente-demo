@@ -3,7 +3,7 @@
 // ties this browser to the entity; its actions may only change that entity's data.
 // Big Screen opens the projector instead of taking a seat.
 import { useEffect, useState } from "react";
-import { ROLE_GROUPS, type GroupDef } from "@one-list/shared";
+import { ROLE_GROUPS, entityById, type GroupDef } from "@one-list/shared";
 import { useGame } from "../game/gameStore";
 
 export function Join() {
@@ -33,9 +33,11 @@ export function Join() {
       </div>
 
       {seat && (
-        <div className="join-resume">You are seated as <b>{seat}</b>. <a href="/role">Go to your role page →</a></div>
+        <div className="join-resume">You are seated as <b>{entityById(seat)?.name ?? seat}</b>. <a href="/role">Go to your role page →</a></div>
       )}
 
+      {!seat && /newrun=1/.test(location.search) && <div className="join-resume">A new run started. Pick your role again.</div>}
+      {!seat && /freed=1/.test(location.search) && <div className="join-resume">The facilitator freed your seat. Pick a role to rejoin.</div>}
       {!group && (
         <>
           <h1>Pick your role</h1>

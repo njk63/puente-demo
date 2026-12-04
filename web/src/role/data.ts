@@ -305,9 +305,9 @@ const EVENT_MODULE: Record<string, ModuleId> = {
   DISPATCH: "logistics", ARRIVED: "logistics", NEED_DELIVERED: "logistics",
   REQUEST: "requests", REQUEST_ANSWER: "permits", BULLETIN: "requests", ISSUE: "needs",
 };
-export function sinceDigest(snap: any, seat: string, fmt: (e: any) => string): { module: ModuleId; text: string }[] {
-  const since = (snap?.lastLooked ?? {})[seat] ?? (snap?.logLen ?? 0);
-  const recent = (snap?.log ?? []).slice(Math.max(0, since));
+export function sinceDigest(snap: any, seat: string, fmt: (e: any) => string, since: number | null): { module: ModuleId; text: string }[] {
+  if (since == null) return []; // first visit this run: nothing to compare against
+  const recent = (snap?.log ?? []).filter((e: any) => e.seq >= since && e.actor !== seat);
   return recent.slice(-8).reverse()
     .filter((e: any) => e.type !== "RECORD")
     .map((e: any) => ({ module: EVENT_MODULE[e.type] ?? "home", text: fmt(e) }));

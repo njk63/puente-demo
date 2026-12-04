@@ -9,7 +9,9 @@ import { io } from "socket.io-client";
 
 const URL = process.env.URL || "http://localhost:8080";
 const connect = () => new Promise((res) => { const s = io(URL, { transports: ["websocket"] }); s.on("connect", () => res(s)); });
-const emit = (s, ev, msg) => new Promise((res) => s.emit(ev, msg, (r) => res(r)));
+// Joins carry the current runId (a tab from an earlier run can't re-take a seat).
+const runIdNow = () => fetch(URL + "/api/game").then((r) => r.json()).then((g) => g.runId);
+const emit = async (s, ev, msg) => { if (ev === "join") msg = { ...msg, runId: await runIdNow() }; return new Promise((res) => s.emit(ev, msg, (r) => res(r))); };
 const nextState = (s) => new Promise((res) => s.once("state", res));
 
 let pass = true;

@@ -11,10 +11,9 @@ import { ModulePage } from "../role/ModulePages";
 import { isModuleId, MODULE_BY_ID, type ModuleId } from "../role/modules";
 
 export function RolePage() {
-  const { connect, seat, looked } = useGame();
+  const { connect, seat } = useGame();
   const { t } = useT();
   useEffect(() => { connect(); }, [connect]);
-  useEffect(() => { if (seat) looked(); }, [seat, looked]);
 
   if (!seat) return <div className="page"><h1>No seat</h1><p>You are not seated. <a href="/join">Join a role →</a></p></div>;
 

@@ -12,13 +12,14 @@ import { levelForEvent } from "../verification";
 import { useT } from "../i18n";
 import { actionItems, kpis, roleTable, sinceDigest, partnersRich, nextHours, sheltersShort, nextColorEta, stageCapacity, type RowAction } from "./data";
 import { ActionRows } from "./ActionRows";
+import { resultLine } from "./useRoleAction";
 import { RoleMiniMap } from "./RoleMiniMap";
 
 const SIAT: Record<string, string> = { BLUE: "#1D4ED8", GREEN: "#15803D", YELLOW: "#FACC15", ORANGE: "#C2410C", RED: "#B91C1C", AFTER: "#475569" };
 const onStage = (c: string) => (c === "YELLOW" ? "#1B1D20" : "#fff");
 
 export function Home({ seat }: { seat: string }) {
-  const { snap, playerAct } = useGame();
+  const { snap, playerAct, since } = useGame();
   const { t } = useT();
   const ent = entityById(seat);
   const group = ent?.group ?? "ngo";
@@ -28,7 +29,7 @@ export function Home({ seat }: { seat: string }) {
 
   const items = snap ? actionItems(snap, seat) : [];
   const kpiRow = snap ? kpis(snap, seat) : [];
-  const digest = snap && ctx ? sinceDigest(snap, seat, (e) => fmtEvent(e, ctx)) : [];
+  const digest = snap && ctx ? sinceDigest(snap, seat, (e) => fmtEvent(e, ctx), since) : [];
   const live = snap && ctx ? partnersRich(snap, seat, (e) => fmtEvent(e, ctx), (e) => levelForEvent(e), (a) => ctx.roleName(a)) : [];
   const ladder = snap ? nextHours(snap, seat) : { now: [], nextColorSets: [] };
   const useShelterTable = group === "government" || group === "ngo";
@@ -40,10 +41,10 @@ export function Home({ seat }: { seat: string }) {
   const fire = async (a: RowAction) => {
     if (a.type === "_goto") { location.href = `/role/${a.payload.module}`; return; }
     const r = await playerAct(a.type, a.payload);
-    setMsg(r.ok ? `✓ ${a.label}` : `✗ ${a.label}: ${r.reason ?? "rejected"}`);
+    setMsg(resultLine(r, a.label));
   };
 
-  const colorControls = seat === "G1" && f ? (
+  const colorControls = seat === "G1" && f && f.color !== "AFTER" ? (
     <div className="home-colorctl">
       {f.held
         ? <button className="btn ab-btn" onClick={() => fire({ label: "Release hold", type: "RELEASE_HOLD" })}>{t("Release hold")}</button>
@@ -60,14 +61,14 @@ export function Home({ seat }: { seat: string }) {
           <div className="ab-top"><span className="ab-name">{t(STAGE_META[f.color]?.name ?? f.color)}</span>
             <span className="ab-meta">{f.category ? `${t("Category")} ${f.category}` : "—"} · {landfallWords(f.hMinus, t)}{f.held ? ` · ${t("held")}` : ""}</span></div>
           <div className="ab-job">{t(STAGE_META[f.color]?.meaning ?? "")}</div>
-          <div className="ab-auto">{seat === "G1" ? t("Issued automatically from the official forecast. You can hold it, advance it, or step it down.") : t("Issued from the official forecast.")}{nextC ? ` · ${t(nextC.color)} ${t("in about")} ${nextC.inH} h` : ""}</div>
+          <div className="ab-auto">{seat === "G1" && f.color !== "AFTER" ? t("Issued automatically from the official forecast. You can hold it, advance it, or step it down.") : t("Issued from the official forecast.")}{nextC ? <> · <span style={{ whiteSpace: "nowrap" }}>{t(nextC.color)} {t("in about")} {nextC.inH} h</span></> : ""}</div>
           {colorControls}
         </div>
       )}
 
       <h1 className="rs-h1">{ent?.name ?? seat}</h1>
       {cap && <p className="rs-note" style={{ marginTop: -4 }}>{cap.noun === "trucks" ? "Trucks" : "Claims"} left this stage: <b>{cap.remaining} of {cap.cap}</b></p>}
-      {msg && <div className={"home-msg " + (msg.startsWith("✓") ? "ok" : "bad")}>{msg}</div>}
+      {msg && <div className={"home-msg " + (msg.startsWith("✓") ? "ok" : msg.startsWith("⏳") ? "wait" : "bad")}>{msg}</div>}
 
       <div className="home-cols">
         <div className="home-main">
@@ -81,7 +82,7 @@ export function Home({ seat }: { seat: string }) {
           </section>
 
           {/* 5 · Needs your action */}
-          <section className="rs-card">
+          <section className="rs-card" id="needs-your-action">
             <h2>{t("Needs your action")} <span className="rs-count">{items.length}</span></h2>
             <ActionRows items={items} />
           </section>
@@ -106,7 +107,7 @@ export function Home({ seat }: { seat: string }) {
               {shelters.length === 0 ? <p className="rs-note">{t("All shelters are covered.")}</p> : (
                 <table className="home-table shelters-table">
                   <thead><tr><th>{t("Shelter")}</th><th>{t("Covered")}</th><th>{t("Short of")}</th></tr></thead>
-                  <tbody>{shelters.slice(0, 10).map((s, i) => (
+                  <tbody>{shelters.map((s, i) => (
                     <tr key={i}><td>{s.name}</td>
                       <td><div className="cov"><div className="cov-bar"><i style={{ width: `${Math.round(s.coverage * 100)}%`, background: s.coverage < 0.5 ? "var(--bad)" : "var(--ink)" }} /></div><span className="num">{Math.round(s.coverage * 100)}%</span></div></td>
                       <td>{s.shortOf}</td></tr>

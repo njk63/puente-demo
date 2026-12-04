@@ -47,6 +47,16 @@ export function Control() {
           onClick={() => { if (confirm("Start a new run? This clears the live game for everyone and begins a fresh run.")) run("reset"); }}>Start a new run</button>
       </div>
       {msg && <div className="ctrl-msg">{msg}</div>}
+      {/* Seats people hold: their bots are off. Free a forgotten one so its bot plays. */}
+      <div className="ctrl-msg">
+        {(snap.seats ?? []).length === 0
+          ? "No seats held: bots play every organization."
+          : <>Held by people (bot off): {(snap.seats ?? []).map((s: any) => (
+              <span key={s.entity} style={{ marginRight: 12 }}>
+                <b>{ctx.roleName(s.entity)}</b>{s.name ? ` (${s.name})` : ""}{" "}
+                <button className="btn ghost xs" onClick={() => run("freeSeat", { entity: s.entity })}>Free seat</button>
+              </span>))}</>}
+      </div>
 
       <div className="ctrl-cols">
         {/* Column 1: run of show */}

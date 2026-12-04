@@ -4,6 +4,13 @@
 import { useState } from "react";
 import { useGame } from "../game/gameStore";
 
+// One wording for every action result. A queued action (post-landfall outage) is not
+// done yet, so it must not show a ✓.
+export function resultLine(r: any, label: string): string {
+  if (r?.ok && r?.reason === "queued (frozen)") return `⏳ ${label}: queued, posts when the network returns`;
+  return r?.ok ? `✓ ${label}` : `✗ ${label}: ${r?.reason ?? "rejected"}`;
+}
+
 export function useRoleAction() {
   const { playerAct } = useGame();
   const [msg, setMsg] = useState("");
@@ -14,15 +21,15 @@ export function useRoleAction() {
     if (type === "_bulk") {
       let okAll = true, last: any = { ok: true };
       for (const needId of payload.needIds ?? []) { last = await playerAct(payload.action, { needId }); if (!last?.ok) okAll = false; }
-      setMsg(okAll ? `✓ ${label ?? payload.action}` : `✗ ${label ?? payload.action}: ${last?.reason ?? "some failed"}`);
+      setMsg(okAll ? resultLine(last, label ?? payload.action) : `✗ ${label ?? payload.action}: ${last?.reason ?? "some failed"}`);
       return last;
     }
     const r = await playerAct(type, payload);
-    setMsg(r.ok ? `✓ ${label ?? type}` : `✗ ${label ?? type}: ${r.reason ?? "rejected"}`);
+    setMsg(resultLine(r, label ?? type));
     return r;
   };
   // Let callers set a summary line directly (e.g. bulk "Filled 4 of 9" messages).
   const say = (m: string) => setMsg(m);
-  const banner = msg ? <div className={"home-msg " + (msg.startsWith("✓") ? "ok" : "bad")}>{msg}</div> : null;
+  const banner = msg ? <div className={"home-msg " + (msg.startsWith("✓") ? "ok" : msg.startsWith("⏳") ? "wait" : "bad")}>{msg}</div> : null;
   return { fire, banner, say };
 }

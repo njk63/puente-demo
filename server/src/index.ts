@@ -92,8 +92,8 @@ io.on("connection", (socket) => {
   socket.emit("state", room.snapshot());
 
   // ── player seats (no PIN): join a role+entity, act only as that entity ───────
-  socket.on("join", (msg: { entity: string; name?: string }, ack?: (r: any) => void) => {
-    const r = room.claim(socket.id, String(msg?.entity), String(msg?.name ?? ""));
+  socket.on("join", (msg: { entity: string; name?: string; runId?: string }, ack?: (r: any) => void) => {
+    const r = room.claim(socket.id, String(msg?.entity), String(msg?.name ?? ""), msg?.runId == null ? undefined : String(msg.runId));
     ack?.(r);
   });
   socket.on("leave", (_m, ack?: (r: any) => void) => { room.releaseSocket(socket.id); ack?.({ ok: true }); });
@@ -120,6 +120,7 @@ io.on("connection", (socket) => {
         case "unfreeze": room.unfreeze(); break;
         case "reset": room.reset(); break;
         case "bots": room.botsOn = !!msg.payload?.on; room.onChange(); break;
+        case "freeSeat": for (const sid of room.freeEntity(String(msg.payload?.entity))) io.to(sid).emit("kicked"); break;
         case "act": { const r = room.act(msg.payload); ack?.({ ok: r.ok, reason: r.reason }); return; }
         default: ack?.({ ok: false, error: "unknown control" }); return;
       }
