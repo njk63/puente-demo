@@ -880,49 +880,49 @@
       "name": "Cruz Roja Mexicana",
       "actor": "NGO",
       "table": "NGO",
-      "capacityPerStage": 12
+      "capacityPerStage": 24
     },
     {
       "id": "N2",
       "name": "Red BAMX",
       "actor": "NGO",
       "table": "NGO",
-      "capacityPerStage": 6
+      "capacityPerStage": 12
     },
     {
       "id": "N3",
       "name": "Cáritas Acapulco",
       "actor": "NGO",
       "table": "NGO",
-      "capacityPerStage": 6
+      "capacityPerStage": 12
     },
     {
       "id": "N4",
       "name": "World Central Kitchen",
       "actor": "NGO",
       "table": "NGO",
-      "capacityPerStage": 6
+      "capacityPerStage": 12
     },
     {
       "id": "P1",
       "name": "Home Depot Mexico",
       "actor": "COMPANY",
       "table": "Private",
-      "capacityPerStage": 6
+      "capacityPerStage": 12
     },
     {
       "id": "P2",
       "name": "Walmart de México",
       "actor": "COMPANY",
       "table": "Private",
-      "capacityPerStage": 10
+      "capacityPerStage": 20
     },
     {
       "id": "P3",
       "name": "Coca-Cola FEMSA",
       "actor": "COMPANY",
       "table": "Private",
-      "capacityPerStage": 12
+      "capacityPerStage": 24
     },
     {
       "id": "P4",

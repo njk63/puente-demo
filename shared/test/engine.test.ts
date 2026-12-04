@@ -16,16 +16,17 @@ const gameTof = (h: number) => h - scn.clock.startH;
 const nd = (st: GameState, id: string) => st.needs.find((n) => n.id === id)!;
 
 describe("test 2 · reference run (coordinated)", () => {
-  it("coordinated bots fill most needs within per-stage capacity and strand no trucks", () => {
+  it("coordinated bots fill nearly all needs within the per-stage capacity and strand no trucks", () => {
     const { scores } = runHeadlessGame(scn, "coordinated");
-    // Per-stage truck/claim caps now bound throughput, so coverage is strong but no
-    // longer 100%: the bots fill as far as their trucks and claims allow each stage.
-    expect(scores.shelterNeedsMetBeforeLandfall).toBeGreaterThanOrEqual(0.4);
-    expect(scores.shelterNeedsMetBeforeLandfall).toBeLessThan(1);
+    // The per-stage truck/claim caps still bound throughput, but at their current
+    // (doubled) levels they're generous enough that the bots fill essentially every
+    // need — before-landfall coverage is near-complete.
+    expect(scores.shelterNeedsMetBeforeLandfall).toBeGreaterThanOrEqual(0.9);
+    expect(scores.shelterNeedsMetBeforeLandfall).toBeLessThanOrEqual(1);
     expect(scores.trucksStranded).toBe(0);
     expect(scores.needsPosted).toBeGreaterThan(50);
-    expect(scores.needsFilled).toBeGreaterThanOrEqual(0.7);
-    expect(scores.needsFilled).toBeLessThan(1); // the caps bite: not every need gets filled
+    expect(scores.needsFilled).toBeGreaterThanOrEqual(0.9);
+    expect(scores.needsFilled).toBeLessThanOrEqual(1);
   });
   it("today baseline is 0% before landfall; no shared needs list; first shelter delivery ≥ H+36", () => {
     const b = todayBaseline(scn);
@@ -505,35 +506,35 @@ describe("test 6b · the EOC may step the signal down, and the ledger agrees (R5
 describe("test · per-stage capacity (trucks for companies, claims for NGOs)", () => {
   it("rejects an OFFER_FILL once a company's trucks for the stage are used, then refreshes next color", () => {
     const st = initGame(scn);
-    const p1Needs = st.needs.filter((n) => ["GEN", "NFI"].includes(n.commodity)); // P1 fills GEN/NFI; cap 6
-    expect(p1Needs.length).toBeGreaterThan(7);
-    for (let i = 0; i < 6; i++) expect(applyAction(st, { type: "OFFER_FILL", actor: "P1", payload: { needId: p1Needs[i].id } }).ok).toBe(true);
-    const over = applyAction(st, { type: "OFFER_FILL", actor: "P1", payload: { needId: p1Needs[6].id } });
+    const p1Needs = st.needs.filter((n) => ["GEN", "NFI"].includes(n.commodity)); // P1 fills GEN/NFI; cap 12
+    expect(p1Needs.length).toBeGreaterThan(12);
+    for (let i = 0; i < 12; i++) expect(applyAction(st, { type: "OFFER_FILL", actor: "P1", payload: { needId: p1Needs[i].id } }).ok).toBe(true);
+    const over = applyAction(st, { type: "OFFER_FILL", actor: "P1", payload: { needId: p1Needs[12].id } });
     expect(over.ok).toBe(false);
-    expect(over.reason).toBe("No trucks left this stage (6 of 6 used)");
+    expect(over.reason).toBe("No trucks left this stage (12 of 12 used)");
     applyAction(st, { type: "OVERRIDE_COLOR", actor: "G1", payload: { color: "GREEN" } }); // new stage → trucks refresh
-    expect(applyAction(st, { type: "OFFER_FILL", actor: "P1", payload: { needId: p1Needs[6].id } }).ok).toBe(true);
+    expect(applyAction(st, { type: "OFFER_FILL", actor: "P1", payload: { needId: p1Needs[12].id } }).ok).toBe(true);
   });
 
   it("rejects a CLAIM_NEED once an NGO's claims for the stage are used, then refreshes next color", () => {
     const st = initGame(scn);
-    const open = st.needs.filter((n) => n.status === "open"); // N2 cap 6; claims aren't commodity-restricted
-    for (let i = 0; i < 6; i++) expect(applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[i].id } }).ok).toBe(true);
-    const over = applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[6].id } });
+    const open = st.needs.filter((n) => n.status === "open"); // N2 cap 12; claims aren't commodity-restricted
+    for (let i = 0; i < 12; i++) expect(applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[i].id } }).ok).toBe(true);
+    const over = applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[12].id } });
     expect(over.ok).toBe(false);
-    expect(over.reason).toBe("No claims left this stage (6 of 6 used)");
+    expect(over.reason).toBe("No claims left this stage (12 of 12 used)");
     applyAction(st, { type: "OVERRIDE_COLOR", actor: "G1", payload: { color: "GREEN" } });
-    expect(applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[6].id } }).ok).toBe(true);
+    expect(applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[12].id } }).ok).toBe(true);
   });
 
   it("releasing a claim does not refund capacity within the same stage", () => {
     const st = initGame(scn);
     const open = st.needs.filter((n) => n.status === "open");
-    for (let i = 0; i < 6; i++) applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[i].id } });
+    for (let i = 0; i < 12; i++) applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[i].id } });
     expect(applyAction(st, { type: "RELEASE_CLAIM", actor: "N2", payload: { needId: open[0].id } }).ok).toBe(true);
     const reclaim = applyAction(st, { type: "CLAIM_NEED", actor: "N2", payload: { needId: open[0].id } });
     expect(reclaim.ok).toBe(false);
-    expect(reclaim.reason).toBe("No claims left this stage (6 of 6 used)");
+    expect(reclaim.reason).toBe("No claims left this stage (12 of 12 used)");
   });
 
   it("a bot-run game with only G1 seated finishes with no errors", () => {
