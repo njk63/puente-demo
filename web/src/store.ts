@@ -132,3 +132,6 @@ export const useStore = create<State>((set, get) => {
     toggleAiLayer: () => set((s) => ({ aiLayerOn: !s.aiLayerOn })),
   };
 });
+
+// Exposed for headless render/screenshot checks (same spirit as window.__map).
+if (typeof window !== "undefined") (window as any).__store = useStore;

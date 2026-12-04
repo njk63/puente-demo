@@ -11,51 +11,55 @@ One milestone per session. Update this file before ending every session (see CLA
 | M3 | Action engine + presenter + Review | ✅ Done |
 | M4 | Team-run Control | ✅ Done |
 
-**ALL M1–M4 + Review R3–R62 + DESIGN restyle + Puente merge DONE. Coordination-platform revision
-(docs/REVISION.md, Dec 3): items V0–V10 complete + the Dec 4 fix list + rename to Puente; only V11
-(map clustering/satellite/outlines) and the V12 screenshot re-shoot remain** — see below.
+**ALL M1–M4 + Review R3–R62 + DESIGN restyle + Puente merge + REVISION V0–V12 DONE** (satellite imagery
+ruled out of scope Dec 4 — REVISION §D updated; V11 is the light map only). Plus the two Dec 4 UI tweaks
+(/cards join line; Home Next-hours body). Nothing from REVISION is outstanding.
 **Never push to main during the workshop** (Render free disk resets on redeploy, so restart-resume only
 covers a local crash/restart).
 
-## Dec 4 fix list + V9–V10 + rename (this session; one commit each, pushed to origin=puente-demo)
+## V11 (light map) + V12 (Dec 4, cont.) — one commit each, pushed
 
-Six fixes, then REVISION §C V9–V10 and the Puente rename. `npm run build` ✓, 70/70 Vitest ✓,
-all 9 `scripts/verify-*.mjs` + the new `verify-forbidden.mjs` ✓ (live server, PIN 0000).
+- **/cards** join line → "Join: <origin>/join, then choose <group> → <entity>" (G2/L1/L2 played from
+  Control); "Room code" removed. **Home Next-hours** body is just the stage text (heading already says
+  "Next stage recommends").
+- **V11.1** clustering `clusterMaxZoom 4`, `clusterRadius 32` (singles from ~zoom 5; zoom 4 still readable).
+- **V11.2** outlines: state lines `admin1.geojson` #5B626C 1 px, municipality lines `admin2.geojson`
+  #9AA3AE 0.5 px, under the data layers, every zoom, on the Map and the projector. admin2 loaded at
+  startup for the line layer; its vulnerability fill stays lazy. Replaces the near-invisible admin1-line.
+- **V11.3** every entity dot (Map sites-pt, projector sites, mini-map mine/others) gets a dark
+  rgba(17,24,39,.85) 1.2 px stroke; in-impact-zone keeps its red ring; owner-color fills are all darker
+  than #9AA3AE.
+- **V11.4** `pact-body`→`regional-body`, group `layer-pact`→`layer-coordination` (DB layers row id too);
+  old `off=layer-pact` URLs still work via a store alias (verified).
+- **V12** `npm run build` ✓, **70/70 Vitest** ✓, all 9 `scripts/verify-*.mjs` + `verify-forbidden.mjs` ✓.
+  Reference run unchanged: before-landfall **100%** (today 0%) · stranded **0** · duplicates **0** · needs
+  filled **100% (111/111)** · first delivery **H-63.25**. Leftover-word grep over `web/src`: no player-facing
+  pact/pledge/commitment/Illustrative/prototype/inject/judged/stock range — only code identifiers
+  (`ctx.inject`, `activeInject`, the `layer-pact` URL alias) and the Control facilitator surface remain.
+  Checkpoints re-shot to `docs/checkpoints/final/` via `scripts/shoot-checkpoints.mjs`: explore-z4/z6/z9,
+  scenario-mid (Orange H-16), projector-mid, control-scores-end, and role-{gov,company,cenaced,ngo}-{home,
+  needs}. Confirmed: state lines render at z4/z6/z9 (423/36/10 in view) and municipality lines at z4/z6/z9
+  (4755/2084/53), with Acapulco de Juárez and Coyuca de Benítez present in the admin2 source at z9.
 
-- **Fix 1** (engine) — any shelter arrival marks that shelter's filled, not-yet-delivered needs for the
-  item delivered (oldest first, up to arrived qty; `NEED_DELIVERED`); fixes the bot bulk last mile (no
-  needId). Snapshot carries per-need `atSite`; "Deliver to shelter" shows only when goods are on hand.
-  +engine test N8 (bots→Orange: needs get delivered; every shown deliver succeeds).
-- **Fix 2** — "Needs your action" last-mile rows collapse to one "k filled needs ready for the last mile"
-  with a "Deliver all" bulk (`_bulk` → one DELIVER_NEED per need) + Open in Needs; role pages + Control
-  act-as. Test updated for the grouped row.
-- **Fix 3** — projector "needs filled" reads `100/110` on one line (number 48 px, nowrap).
-- **Fix 4** — Control act-as selected pill now white text on the dark ink.
-- **Fix 5** — Home alert band: G1 "Issued automatically from the official forecast. You can hold it,
-  advance it, or step it down."; others "Issued from the official forecast." Next-hours heading
-  "Next stage recommends".
-- **Fix 6** — one source for commodity labels (scenario `conversions.commodities[].label`): snapshot
-  exposes `commodities`, `makeFmtCtx` gives `ctx.commodityLabel`, data.ts reuses the formatter. No more
-  "tarps" vs "Relief supplies" (NFI → "Mats/blankets/tarps").
-- **V9** — /cards rewritten to real actor briefs under a non-binding MOU (labels "Your goals / What you
-  bring / Your constraints / Under your MOU / Watch for"); entity blurbs (roles.ts) rewritten; NGO
-  `receiverType` → `tier` (large/local, `tierLabel`); group "Retail Association" → "CENACED".
-- **V10** — illustrative/pact/prototype/(fictional)/"Round n of 4" removed from every player + facilitator
-  surface; scenario bar drops them (Landfall stays). /about → "About Puente" (sources table minus the
-  Status column). "Pact" layer group → "Coordination"; "Pact readiness" → "Readiness tier"; ContextPanel
-  + map popup drop the Verified/Illustrative row and show "Shared by <owner> before the season" for seeded
-  sites. Baseline text patched in `data/onelist.db` + `build-baseline.ts` (layer-ngos/companies/pact) and
-  `fetch-risk.ts`/`seed/guerrero.ts` (INFORM note, STG-JRE → "Company staging", owner "Private sector
-  (shared)"). i18n rewritten for the needs model; pledge/offer/receipt/commitment/badge strings deleted.
-  /log ledger now shows readable action kinds + plain-language detail (no raw "INJECT").
-- **Rename** — package.json name "puente" + description "Puente: Hurricane Coordination Platform"; server
-  log "Puente server on …"; render.yaml service "puente"; "One List" → "Puente" in source header comments
-  + the layer-registry source name. @one-list/* workspace names and data/onelist.db filename left as-is.
-- **V12** — new `scripts/verify-forbidden.mjs` (playwright, player routes incl. /projector) asserts no
-  rendered text contains Illustrative/pact/prototype/inject/judged/pledge/commitment/stock range/Georgetown/
-  BGA/conference/student (word-boundary, so "impact" is fine). Replaces the old illustrative-badge checks.
-- **Reference run** (unchanged by the arrival fix): before-landfall **100%** (today 0%) · stranded **0** ·
-  duplicates **0** · needs filled **100% (111/111)**, today "—" · first shelter delivery **H-63.25**.
+## Dec 4 fix list + V9–V10 + rename (condensed; one commit each, pushed; detail in git)
+
+- **Fix 1** (engine) any shelter arrival marks that shelter's filled, undelivered needs delivered (oldest
+  first, up to arrived qty; `NEED_DELIVERED`) — fixes the bot bulk last mile (no needId); snapshot carries
+  per-need `atSite`, "Deliver to shelter" shows only with goods on hand (+engine test N8).
+- **Fix 2** last-mile rows collapse to one "k filled needs ready for the last mile" + "Deliver all" bulk.
+  **Fix 3** projector "100/110" on one line. **Fix 4** act-as pill white text. **Fix 5** alert-band G1 vs
+  others wording + "Next stage recommends". **Fix 6** one commodity-label source (snapshot `commodities` +
+  `ctx.commodityLabel`); NFI → "Mats/blankets/tarps".
+- **V9** /cards real actor briefs under a non-binding MOU; entity blurbs rewritten; NGO `receiverType`→`tier`
+  (large/local); group "Retail Association"→"CENACED".
+- **V10** illustrative/pact/prototype/(fictional)/rounds removed everywhere player-facing; /about → "About
+  Puente"; "Pact"→"Coordination", "Pact readiness"→"Readiness tier"; popups show "Shared by <owner> before
+  the season"; baseline text patched (DB + build-baseline + fetch-risk + seed/guerrero, STG-JRE → "Company
+  staging"); i18n rewritten; /log shows readable kinds + plain-language detail.
+- **Rename** package.json/server log/render.yaml → "puente"/"Puente"; "One List" → "Puente" in source
+  headers + the layer-registry source name (@one-list/* + data/onelist.db filename unchanged).
+- **V12** `verify-forbidden.mjs` (word-boundary, excludes /control + /admin) replaces the badge checks.
+  Reference run unchanged: 100% before landfall / 0 stranded / 0 duplicates / 100% filled (111/111) / H-63.25.
 
 ## Revision (docs/REVISION.md, Dec 3, 2026) — remote now `puente-demo`
 
