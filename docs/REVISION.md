@@ -257,11 +257,16 @@ Labels: “You are” · “Your goals” (was “You are judged on”) · “Wh
 
 ## D. Map (Item V11; drop it if it isn’t clean by the freeze)
 
+**Satellite imagery is out of scope (decided Dec 4, 2026): do NOT add the Esri raster layer or a
+Satellite/Map toggle.** V11 is the light Map only. Item 2 (Satellite default) and item 3 (offline
+auto-switch to Map mode, which only existed to recover from a failed Esri source) are therefore
+**dropped**. Items 4–5 keep only their Map-mode styling (no satellite variants).
+
 1. **Clustering** — `MapView.tsx` sites source: `clusterMaxZoom: 4`, `clusterRadius: 32` (was 6 / 46), so single entities show from zoom 5. Check the regional view at zoom 4 is still readable.
-2. **Satellite default** — add a raster source `esri` (`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`, `tileSize: 256`, `maxzoom: 19`, attribution “Esri, Maxar, Earthstar Geographics, and the GIS User Community”) on the Map (`MapView.tsx`) and projector (`ProjectorMap.tsx`). Insert the raster layer directly above the basemap background and below every data layer. In satellite mode hide the positron fill layers and our `admin0-fill` (it would cover the imagery). Small “Satellite / Map” toggle (glass pill, bottom-left near attribution); Map restores today’s light look exactly. Default: Satellite.
-3. **Offline** — if the basemap already fell back offline, or the `esri` source errors (no tiles after ~6 s, or repeated tile errors), switch to Map mode automatically. Nothing else about offline behavior changes.
-4. **Outlines** — state lines from `data/geo/admin1.geojson` and municipality lines from `data/geo/admin2.geojson` (load admin2 at startup for the line layer; the vulnerability fill stays lazy), visible at every zoom: satellite mode white (state 1.2 px at 85% opacity, municipality 0.6 px at 50%); Map mode `#5B626C` (state) and `#9AA3AE` (municipality). Replace the near-invisible `admin1-line`.
-5. **Readability** — every entity dot (`sites-pt`, projector `sites`, role mini-map) gets a white 1.5 px stroke (keep the red stroke for in-impact-zone sites); every symbol layer gets a dark halo in satellite mode (`text-color #fff`, `text-halo-color rgba(17,24,39,.85)`, width 1.4) and today’s style in Map mode.
+2. ~~**Satellite default**~~ — **dropped (out of scope).**
+3. ~~**Offline** auto-switch to Map mode on an Esri error~~ — **dropped (no Esri source to fail).** Existing offline basemap-fallback behavior is unchanged.
+4. **Outlines** — state lines from `data/geo/admin1.geojson` and municipality lines from `data/geo/admin2.geojson` (load admin2 at startup for the line layer; the vulnerability fill stays lazy), visible at every zoom in Map mode: `#5B626C` state (1 px) and `#9AA3AE` municipality (0.5 px). Replace the near-invisible `admin1-line`.
+5. **Readability** — every entity dot (`sites-pt`, projector `sites`, role mini-map) gets a dark `rgba(17,24,39,.85)` 1.2 px stroke (keep the red stroke for in-impact-zone sites); no dot fill may be white or light gray, so any fill lighter than `#9AA3AE` takes its owner color.
 6. Rename layer id `pact-body` → `regional-body` and layer group id `layer-pact` → `layer-coordination` (keep URL-state compatibility if it reads old ids).
 
 ## E. Verify (Item V12)
