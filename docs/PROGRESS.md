@@ -104,47 +104,17 @@ runId, empties seats for re-claim; Control gets "Start a new run" (+round-trip t
 
 ---
 
-## Restyle review R27–R37 + DESIGN.md restyle (2026-12-01) — condensed; see git 13b2b7f…39392c4
+## Earlier review rounds R3–R37 + DESIGN restyle (2026-12-01) — condensed; see git 679f4c4…39392c4
 
-Polish against DESIGN.md + mockups, one commit each, UI-only. Projector list fixed region (scores·list·
-legend, 2 rows, meta under sentence, no overlap, verified ×3 bots); AI impact as 4-step admin-2 violet
-polygons (`map/impact.ts`); projector framing + track labels; cone widens to the future (`map/cone.ts`);
-natural sentences; Explore region framing, Companies split by brand (DCs/plants Public); Control/rail in
-words/sentence case (no codes/all-caps/emoji); WCAG-AA contrast. The restyle itself (git 13b2b7f…82ac46d):
-tokens+fonts · shared `components/design.tsx` · graphite `map/basemap.ts` · Explore floating rail/sheet/
-bottom bar + Explore/Scenario split · projector mockup · Control three columns.
+R3–R18 built the full M4 coordination layer (projector live map, actor task lists, engine typed issues, EOC
+board, one badge vocabulary, G1-only override; whole-hours/plain-language ticker; capacity-clause scope).
+R19–R23 hardened H0 stranding / Red-rule holds + Render keep-alive. R24–R26 Home Depot MX fetch, admin
+vulnerability → null, held-truck badge wording. R27–R37 = DESIGN.md restyle + projector/Explore/Control
+polish. **Much of this touched pledges/offers/receipts/recall — superseded by the Dec 3 revision above.**
 
----
-
-## Review round 8 — R24–R26 (2026-12-01) — condensed; see git 52d1a0d…0e477ed
-
-**R24** (0e477ed): `scripts/fetch-homedepot-mx.ts` focused Overpass query for Home Depot Mexico (brand
-Q864407, timeout+fallback+dedup, ~117 stores when up; failed gracefully → Pending re-run). **R25** (e388cf8):
-admin vulnerability → NULL (was country INFORM copied down); map shades it at country level, munis n/a.
-**R26** (52d1a0d): held truck keeps its Confirmed badge (not Stale); words "Held outside/in the zone, H-6".
-
-## Workshop hosting (R22)
-
-- **Primary**: free Render URL (auto-deploys from `main`). Open `/control` + `/projector` **~10 min before**
-  to wake it; the keep-alive (GET `/api/health` every 5 min) holds it awake. **Never push to `main` during a
-  live session** (a push redeploys/resets). **Backup (no network)**: `npm start` on the Control laptop, drag
-  the `/projector` window onto the projector.
-
-## Review rounds 5–7 — R19–R23 (2026-12-01) — condensed; see git abd97dc…081ae2d
-
-**R19** cap the capacity-clause choice at N (`doRecallChoice` trims last pledge). **R20** pact-ideal strands
-0 (bots hold trucks that can't reach in-zone before H-6; landfall sweep skips at/after-landfall convoys);
-83% kept, `reference-run.json` regen. **R21** H0 stranding per §8.3/§8.6(3): only if position OR dest in the
-**core** zone and not arrived, or stopped by a blocked road in the TS zone. **R22** Render `plan: free` +
-`/api/health` keep-alive. **R23** Red-rule truck stops as **held**; H0 sweep strands only if in core. +8 tests.
-
-## Review rounds 2–4 — R3–R18 + Q4 (2026-12-01) — condensed; see git 679f4c4…f058b44
-
-**R3–R11, Q4** built the full M4 coordination layer Q6 deferred: /projector live map, actor task list,
-`COMMIT_RESPONSE`, Offers + `ALLOCATE_OFFER`, two-party `LOG_RECEIPT` + 40/28, engine typed issues + map
-flags, EOC four columns, one badge vocabulary, G1-only OVERRIDE_COLOR; Q4 pops → null/n/a. **R12–R16** whole
-hours, plain-language ticker/List/commitments, "Landfall" label. **R17–R18** capacity clause scoped to Home
-Depot GEN/NFI with a choice widget + pluralized units. Skipped: Commitments Matrix, funder map, hash chain.
+**Hosting**: open `/control` + `/projector` ~10 min early to wake the free Render URL (keep-alive GET
+`/api/health` holds it awake); **never push to `main` during a live session** (a push redeploys/resets);
+backup with no network is `npm start` on the Control laptop.
 
 ## M4 — Team-run Control (2026-12-01) — condensed
 
