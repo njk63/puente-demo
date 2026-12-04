@@ -131,7 +131,7 @@ export function Home({ seat }: { seat: string }) {
           <section className="rs-card">
             <h2>{t("Your view of the map")}</h2>
             <RoleMiniMap seat={seat} />
-            <a className="btn ghost" href="/" style={{ marginTop: 10, display: "inline-block" }}>{t("Open map →")}</a>
+            <a className="btn ghost home-openmap" href="/" style={{ marginTop: 10, display: "inline-block" }}>{t("Open map →")}</a>
           </section>
 
           {/* 9 · Live from partners (each row with its badge, time, source) */}

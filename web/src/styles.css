@@ -565,6 +565,12 @@ a { color: var(--ngo); }
 .role-minimap { height: 220px; border-radius: 8px; overflow: hidden; border: 1px solid var(--glass-edge); }
 .role-minimap canvas { outline: none; }
 
+/* On phones, drop the two "go to the full map" affordances (the role top-bar Map
+   button and Home's "Open map →"); the Home mini-map stays. Wider screens unchanged. */
+@media (max-width: 700px) {
+  .rs-map, .home-openmap { display: none; }
+}
+
 /* Live from partners — each row with its badge, time, source */
 .partner-list { display: flex; flex-direction: column; }
 .partner-row { padding: 9px 0; border-top: 1px solid var(--glass-edge); }
