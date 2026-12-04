@@ -17,6 +17,34 @@ ruled out of scope Dec 4 — REVISION §D updated; V11 is the light map only). P
 **Never push to main during the workshop** (Render free disk resets on redeploy, so restart-resume only
 covers a local crash/restart).
 
+## Dec 4 (session) — projector shrink · per-stage capacity · role-page seat/self-link fixes · sweep
+
+- **Projector overlays scaled** (`Projector.tsx` + `.proj*`): every floating overlay zooms by `--pz`
+  (0.75 × min(w/1920, h/1080), recomputed on resize); map stays full-bleed. Event banner 720px / 28px title /
+  2-line effect; right rail 400px / 2 list rows. Verified at 1920×1080 and 1280×720.
+- **Per-stage capacity limits** (`capacityPerStage` in `scenario-delta26.json`): each company gets N OFFER_FILL
+  trucks per color stage (P1 6, P2 10, P3 12), each NGO N CLAIM_NEED claims (N1 12, N2/N3/N4 6). Counts in
+  `GameState.usedThisStage` reset on color change; release/lapse never refund. At zero → "No trucks/claims
+  left this stage (N of N used)". Bots stop at zero; Needs "Claim all"/"Fill all" stop and report how many
+  went through; each role's Home + Needs show its own "Trucks/Claims left this stage: R of N". Caps bound the
+  coordinated reference run: before-landfall **100% → 52%**, needs filled **100% → 83% (92/111)**; stranded 0,
+  duplicates 0. +4 engine tests; test 2 bounds + test N8 delivery window updated.
+- **verify scripts port-configurable**: `verify-action/control/m4` now honor `URL` env (default :8080) so the
+  whole suite runs against an isolated server without touching a live :8080.
+- **Role-page fix 1 — seat loss** (`gameStore.ts`): after a server-side seat release (Control's "Start a new
+  run") a still-open page re-joins the saved seat and retries once on "join a seat first", and auto-re-joins
+  when a state update drops its seat. `scripts/verify-seatloss.mjs` covers Home + a module page, no reload.
+- **Role-page fix 2 — self-linking rows** (`moduleActionItems`): module pages hide "Needs your action" rows
+  whose only button opens that same module; Home/other modules keep the cross-links. +4 web tests.
+- **Role-page sweep** (`scripts/sweep-roles.mjs`): 11 orgs × {Blue, Yellow, After} × {Home + 6 modules},
+  clicking every content button once. Found one real bug — the Relay form fired an empty `POST_BULLETIN`
+  before any alert existed; now the Relay button is disabled until there's text (fix in `RelayForm`). After
+  the fix: **0 unexpected ✗, 0 self-links**; 22 ✗ are expected capacity rejections. One sweep-harness flake
+  logged in QUESTIONS.md (G1 "Reject" detaches after "Accept" is clicked first — not a product bug).
+- **Verification**: all server-based checks ran on an **isolated :8090** server (live :8080 untouched);
+  `npm run build` ✓, **85/85 Vitest** ✓, all 10 `verify-*.mjs` ✓, `verify-seatloss.mjs` ✓, sweep clean.
+  Reference run regenerated. Pushed to `origin/main` per request (a push redeploys Render — outside a session).
+
 ## V13 (Dec 4) — two missing player actions wired to Home + Permits — one commit each, pushed
 
 - **G4 waivers** (`eb4d7ef`): Permits & Access gets an "Issue waivers and crew passes" button for the

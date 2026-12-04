@@ -210,10 +210,13 @@ function SubmitNeedForm({ snap, fire, label }: any) {
 function RelayForm({ snap, fire, target }: any) {
   const [text, setText] = useState("");
   const latest = (snap?.bulletins ?? []).filter((b: any) => b.kind === "color" || b.kind === "relay").slice(-1)[0]?.text ?? "";
+  // Pre-fill with the latest alert; before any alert exists there's nothing to relay,
+  // so disable the button instead of firing an empty POST_BULLETIN (which is rejected).
+  const value = text || latest;
   return <Card title={`Relay to ${target}`}>
     <div className="mod-form">
-      <input value={text || latest} onChange={(e) => setText(e.target.value)} style={{ minWidth: 320 }} />
-      <button className="btn" onClick={() => fire("POST_BULLETIN", { text: text || latest }, "Relay")}>Relay</button>
+      <input value={value} onChange={(e) => setText(e.target.value)} style={{ minWidth: 320 }} placeholder="nothing to relay yet" />
+      <button className="btn" disabled={!value.trim()} onClick={() => fire("POST_BULLETIN", { text: value }, "Relay")}>Relay</button>
     </div>
   </Card>;
 }

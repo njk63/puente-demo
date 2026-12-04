@@ -3,6 +3,15 @@
 Each item: the question, the default I applied, and where it lives (`// Q<n>` in code).
 I applied the §18 decision or the most conservative spec reading and kept going.
 
+## Dec 4 — role-page sweep (part 3): one item left unfixed
+
+- **G1 "Reject" (routing order) times out in the sweep harness, not in the app.** `scripts/sweep-roles.mjs`
+  clicks every content button once; on G1's Home at After it clicks "Accept (goods go to the army)" first,
+  which records the routing decision and removes the sibling "Negotiate"/"Reject" buttons — so the later
+  "Reject" click finds a detached element and times out. This is a sweep-ordering artifact (the button
+  correctly disappears once a decision is made), not a role-page bug, so I left it. The ROUTING_DECISION
+  reject path works when clicked on its own.
+
 ## Dec 4 session (fixes + V9–V10 + rename + V12; defaults taken, flag if you disagree)
 
 - **RV8 — forbidden-words check is render-based.** `verify-forbidden.mjs` reads each player route's rendered
