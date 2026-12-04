@@ -3,7 +3,7 @@ import { useGame } from "../game/gameStore";
 import { RoleConsole } from "./RoleConsole";
 import { fmtH, makeFmtCtx, qtyItem, issueLabel, issueText, fmtEvent } from "../format";
 import { onStage, STAGE_META } from "../components/design";
-import { zoneShort, needSourceLabel, needReviewLabel, needStatusLabel, needSupplierLabel, needQtyPeople, confidenceLabel } from "../needs";
+import { zoneShort, needSourceLabel, needReviewLabel, needStatusLabel, needSupplierLabel, needQtyPeople, confidenceLabel, sortNeedsNewest } from "../needs";
 
 const SIAT: Record<string, string> = { BLUE: "#2F6FEB", GREEN: "#1FA35B", YELLOW: "#E7B416", ORANGE: "#EA6A12", RED: "#D8322E", AFTER: "#8C96A3" };
 const NGOS = ["N1", "N2", "N3", "N4"];
@@ -137,7 +137,7 @@ function NeedsPanel({ snap, run }: { snap: any; run: (t: string, p?: any) => voi
   const claimed = needs.filter((n: any) => n.status === "claimed").length;
   const filled = needs.filter((n: any) => n.status === "filled").length;
   const [rec, setRec] = useState<Record<string, string>>({});
-  const shown = needs.slice().sort((a: any, b: any) => (a.status === "awaiting_eoc" ? -1 : 0) - (b.status === "awaiting_eoc" ? -1 : 0)).slice(0, 40);
+  const shown = sortNeedsNewest(needs);  // newest first, every need listed (no cap)
   return (
     <section className="card">
       <h3>Needs · {posted} posted · {claimed} claimed · {filled} filled (act as G1)</h3>
