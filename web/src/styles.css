@@ -350,9 +350,9 @@ a { color: var(--ngo); }
    never overlap the legend or spill over the timeline (R34). */
 .proj-rail { position: absolute; right: 40px; top: 142px; bottom: 140px; width: 470px; display: flex; flex-direction: column; gap: 12px; z-index: 6; }
 .proj-scores { padding: 4px 26px; flex: 0 0 auto; }
-.proj-scores .score { display: grid; grid-template-columns: 116px 1fr; align-items: baseline; padding: 6px 0; }
+.proj-scores .score { display: grid; grid-template-columns: auto 1fr; gap: 0 16px; align-items: baseline; padding: 6px 0; }
 .proj-scores .score + .score { border-top: 1px solid var(--glass-edge); }
-.proj-scores .score .v { font-size: 50px; font-weight: 700; line-height: 1; }
+.proj-scores .score .v { font-size: 48px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .proj-scores .score .l { font-size: 19px; line-height: 1.15; }
 .proj-scores .score .t { display: block; font-size: 16px; color: var(--haze); margin-top: 2px; }
 .proj-scores .score .t.note { color: var(--warn); }

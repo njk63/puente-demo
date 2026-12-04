@@ -41,7 +41,7 @@ export function Projector() {
 
       <div className="proj-rail">
         <div className="glass proj-scores">
-          <Score v={`${f.needsFilled ?? 0} of ${f.needsPosted ?? 0}`} label="needs filled" />
+          <Score v={`${f.needsFilled ?? 0}/${f.needsPosted ?? 0}`} label="needs filled" />
           <Score v={String(open)} label="needs open" />
           <Score v={pct(f.coverage ?? 0)} label="of shelter supplies delivered" />
         </div>
