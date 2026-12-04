@@ -107,9 +107,12 @@ export function MapView() {
     const countryByCode = new Map<string, CountryRow>(meta.countries.map((c) => [c.code, c]));
     const areaById = new Map<string, AdminAreaRow>(meta.adminAreas.map((a) => [a.id, a]));
 
-    const [admin0, admin1, sites, tracks] = await Promise.all([
+    // admin2 is loaded at startup for the municipality LINE layer; its vulnerability
+    // FILL stays lazy (hidden until toggled). (REVISION §D.4)
+    const [admin0, admin1, admin2, sites, tracks] = await Promise.all([
       fetch("/geo/admin0.geojson").then((r) => r.json()),
       fetch("/geo/admin1.geojson").then((r) => r.json()).catch(() => null),
+      fetch("/geo/admin2.geojson").then((r) => r.json()).catch(() => null),
       fetch("/api/sites.geojson").then((r) => r.json()),
       fetch("/geo/tracks.geojson").then((r) => r.json()).catch(() => null),
     ]);
@@ -144,15 +147,32 @@ export function MapView() {
       paint: { "line-width": 2.2, "line-color": ["match", ["get", "body"],
         "CDEMA", "#2CC9E0", "CEPREDENAC", "#F06AAE", "CDEMA+CEPREDENAC", "#8B5CF6", "#5B626C"] } });
 
-    if (admin1) { m.addSource("admin1", { type: "geojson", data: admin1 });
-      m.addLayer({ id: "admin1-line", type: "line", source: "admin1", minzoom: 5,
-        paint: { "line-color": "rgba(255,255,255,0.08)", "line-width": 0.5 } }); }
-
-    // admin-2 choropleth (toggle), colored by vulnerability.
-    m.addSource("admin2", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    // admin-2: load the geometry at startup so the municipality LINE layer renders at
+    // every zoom; merge vulnerability now so the (lazy, hidden) choropleth fill is ready.
+    if (admin2) {
+      for (const f of admin2.features) {
+        const a = areaById.get(f.properties?._id);
+        f.properties.vuln = a?.vulnerability ?? -1;
+        f.properties.pop = a?.population ?? -1;
+      }
+      m.addSource("admin2", { type: "geojson", data: admin2 });
+      (m as any)._admin2Loaded = true;
+    } else {
+      m.addSource("admin2", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    }
+    // admin-2 vulnerability choropleth (toggle; hidden by default).
     m.addLayer({ id: "admin2-fill", type: "fill", source: "admin2", layout: { visibility: "none" },
       paint: { "fill-color": ["case", ["<", ["get", "vuln"], 0], LAND,
         ["interpolate", ["linear"], ["get", "vuln"], 0, ramp(0.1), 0.5, ramp(0.5), 1, ramp(1)]], "fill-opacity": 0.6 } });
+    // Municipality outlines (light gray), under the state lines and every data layer.
+    m.addLayer({ id: "admin2-line", type: "line", source: "admin2",
+      paint: { "line-color": "#9AA3AE", "line-width": 0.5 } });
+
+    // State outlines (darker), on top of municipalities, at every zoom. Replaces the
+    // near-invisible old admin1-line.
+    if (admin1) { m.addSource("admin1", { type: "geojson", data: admin1 });
+      m.addLayer({ id: "admin1-line", type: "line", source: "admin1",
+        paint: { "line-color": "#5B626C", "line-width": 1 } }); }
 
     // hazard: historical tracks
     if (tracks) { m.addSource("tracks", { type: "geojson", data: tracks });

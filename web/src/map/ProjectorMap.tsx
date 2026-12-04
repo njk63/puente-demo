@@ -60,6 +60,7 @@ export function ProjectorMap({ frame, layers, issues }: { frame: any; layers: Re
   const readyRef = useRef(false);
   const geoRef = useRef<ScnGeo | null>(null);
   const a2Ref = useRef<Record<string, any>>({});
+  const adminRef = useRef<{ a1: any; a2: any }>({ a1: null, a2: null });
   const [, force] = useState(0);
 
   useEffect(() => {
@@ -74,7 +75,14 @@ export function ProjectorMap({ frame, layers, issues }: { frame: any; layers: Re
       restyleBasemap(m);
       try { geoRef.current = normalize(await fetchScenario("delta26")); } catch (e) { console.error("proj scenario", e); }
       try { a2Ref.current = await loadImpactAdmin2(); } catch { /* impact shading falls back to empty */ }
-      addLayers(m); addTrackMarkers(m); readyRef.current = true; update(m); force((n) => n + 1);
+      try {
+        const [a1, a2] = await Promise.all([
+          fetch("/geo/admin1.geojson").then((r) => r.json()).catch(() => null),
+          fetch("/geo/admin2.geojson").then((r) => r.json()).catch(() => null),
+        ]);
+        adminRef.current = { a1, a2 };
+      } catch { /* outlines fall back to the basemap boundaries */ }
+      addAdminLines(m); addLayers(m); addTrackMarkers(m); readyRef.current = true; update(m); force((n) => n + 1);
       (window as any).__projmap = m; (window as any).__projmapReady = true;
     };
     const timer = setTimeout(() => {
@@ -88,6 +96,20 @@ export function ProjectorMap({ frame, layers, issues }: { frame: any; layers: Re
 
   // push the live frame whenever it (or the layer toggles) change
   useEffect(() => { const m = mapRef.current; if (m && readyRef.current) update(m); });
+
+  // State + municipality outlines (REVISION §D.4), added first so they sit under every
+  // data layer: municipalities light gray (0.5 px), states darker (1 px), every zoom.
+  function addAdminLines(m: MLMap) {
+    const { a1, a2 } = adminRef.current;
+    if (a2) {
+      m.addSource("admin2-line", { type: "geojson", data: a2 });
+      m.addLayer({ id: "admin2-line", type: "line", source: "admin2-line", paint: { "line-color": "#9AA3AE", "line-width": 0.5 } });
+    }
+    if (a1) {
+      m.addSource("admin1-line", { type: "geojson", data: a1 });
+      m.addLayer({ id: "admin1-line", type: "line", source: "admin1-line", paint: { "line-color": "#5B626C", "line-width": 1 } });
+    }
+  }
 
   function addLayers(m: MLMap) {
     const empty = { type: "FeatureCollection", features: [] } as any;
