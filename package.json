@@ -1,8 +1,8 @@
 {
-  "name": "one-list",
+  "name": "puente",
   "version": "0.1.0",
   "private": true,
-  "description": "One List: Readiness Pact Coordination Platform (BGAF 4041 demo)",
+  "description": "Puente: Hurricane Coordination Platform",
   "type": "module",
   "engines": {
     "node": ">=20"

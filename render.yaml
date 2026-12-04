@@ -3,7 +3,7 @@
 # no data fetch is needed at deploy time.
 services:
   - type: web
-    name: one-list
+    name: puente
     runtime: node
     plan: free        # the team will not pay; a client keep-alive hits /api/health every 5 min so the free instance doesn't sleep mid-session
     # --include=dev so Vite is available for the build (Render sets NODE_ENV=production).

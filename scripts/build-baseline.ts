@@ -135,7 +135,7 @@ function main() {
     putSource({ id: "seed-regional-hubs", name: "Regional NGO hubs (team docs)", url: null, fetchedAt: asOf, license: "Team research (real entities)", note: "REAL entities; coordinates approx.", status: "real" });
     putSource({ id: "seed-redcross", name: "National Red Cross society HQs", url: null, fetchedAt: asOf, license: "Team research (real entities)", note: "REAL societies; HQ coordinates approx. (capital)", status: "real" });
     putSource({ id: "seed-guerrero", name: "Delta-26 Guerrero drill-down sites (§6.3)", url: null, fetchedAt: asOf, license: "Spec seed", note: "Home Depot Acapulco stores REAL; shelters/DCs/NGO sites illustrative", status: "real" });
-    putSource({ id: "seed-layer-registry", name: "One List layer registry (§6.0)", url: null, fetchedAt: asOf, license: "Spec", note: "Map layer definitions", status: "real" });
+    putSource({ id: "seed-layer-registry", name: "Puente layer registry (§6.0)", url: null, fetchedAt: asOf, license: "Spec", note: "Map layer definitions", status: "real" });
   })();
 
   // ── baseline version 1 ──

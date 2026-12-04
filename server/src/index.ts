@@ -1,4 +1,4 @@
-// One List server (M2): serves the built web app, the processed geo files, and a
+// Puente server (M2): serves the built web app, the processed geo files, and a
 // small read API over the baseline SQLite DB, plus PIN-protected /admin edits.
 // No runtime network calls (basemap tiles are fetched by the browser directly).
 import express from "express";
@@ -127,4 +127,4 @@ io.on("connection", (socket) => {
   });
 });
 
-httpServer.listen(PORT, () => console.log(`One List server on http://localhost:${PORT} (PIN ${CONTROL_PIN === "0000" ? "default 0000" : "set"})`));
+httpServer.listen(PORT, () => console.log(`Puente server on http://localhost:${PORT} (PIN ${CONTROL_PIN === "0000" ? "default 0000" : "set"})`));

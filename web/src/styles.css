@@ -1,4 +1,4 @@
-/* One List — graphite "instrument" theme, driven by docs/design/tokens.css
+/* Puente — graphite "instrument" theme, driven by docs/design/tokens.css
    (imported in main.tsx before this file). The legacy variable names below are
    remapped onto the design tokens so every existing component picks up the new
    palette and system-font type; per-screen layout is restyled in later steps. */

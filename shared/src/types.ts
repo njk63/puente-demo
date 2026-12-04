@@ -1,4 +1,4 @@
-// One List — shared types. Section numbers (§) reference the spec in docs/spec/.
+// Puente — shared types. Section numbers (§) reference the spec in docs/spec/.
 // §12.3 holds the runtime/game types; the baseline-table types below back the
 // SQLite schema built by scripts/build-baseline.ts (M1).
 
