@@ -115,11 +115,18 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
       out.push({ id: `upd-${n.id}`, module: "needs", title: `${needNoShort(n.id)} ${COMMODITY[n.commodity] ?? n.commodity} at ${siteName(snap, n.shelterId)}`,
         source: "entity", deadline: `Reopens at ${atH(n.lastUpdateT + CLAIM_LAPSE_H)} unless updated`,
         actions: [{ label: "Update", type: "UPDATE_CLAIM", payload: { needId: n.id }, variant: "primary" }] });
-    // Filled needs whose goods are actually on hand at your site — do the last mile.
-    // (A need whose goods are still in transit has nothing to deliver yet: atSite.)
-    for (const n of needs.filter((x: any) => x.claimedBy === seat && x.status === "filled" && x.deliveredT == null && x.atSite))
-      out.push({ id: `del-${n.id}`, module: "needs", title: `Deliver ${needNoShort(n.id)} ${COMMODITY[n.commodity] ?? n.commodity} to ${siteName(snap, n.shelterId)}`,
-        source: "entity", actions: [{ label: "Deliver to shelter", type: "DELIVER_NEED", payload: { needId: n.id }, variant: "primary" }] });
+    // Filled needs whose goods are actually on hand at your site — the last mile.
+    // Grouped into one row per R55: "k filled needs ready for the last mile" with a
+    // "Deliver all" that sends one DELIVER_NEED per need, plus a link to Needs. (A
+    // need whose goods are still in transit has nothing to deliver yet: atSite.)
+    const deliverable = needs.filter((x: any) => x.claimedBy === seat && x.status === "filled" && x.deliveredT == null && x.atSite);
+    if (deliverable.length > 0)
+      out.push({ id: "deliver-all", module: "needs", source: "entity",
+        title: `${deliverable.length} filled need${deliverable.length === 1 ? "" : "s"} ready for the last mile`,
+        actions: [
+          { label: "Deliver all", type: "_bulk", payload: { action: "DELIVER_NEED", needIds: deliverable.map((n: any) => n.id) }, variant: "primary" },
+          { label: "Open in Needs", type: "_goto", payload: { module: "needs" }, variant: "ghost" },
+        ] });
     // One grouped row for open needs in your zone.
     const z = myZone(snap, seat);
     const openInZone = z ? needs.filter((x: any) => x.zoneId === z.id && x.status === "open").length : 0;

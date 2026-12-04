@@ -35,6 +35,13 @@ export function RoleConsole({ snap, run }: { snap: any; run: Run }) {
 
   const items = actionItems(snap, role).filter((it) => it.actions.some((a) => a.type !== "_goto"));
 
+  // Fire one of the role's action-items as this entity. A bulk action (R55, e.g.
+  // "Deliver all") sends one engine action per id.
+  const fireItem = (a: any) => {
+    if (a.type === "_bulk") { for (const needId of a.payload?.needIds ?? []) run("act", { type: a.payload.action, actor: role, payload: { needId } }); return; }
+    run("act", { type: a.type, actor: role, payload: a.payload });
+  };
+
   const GROUPS: [string, string][] = [["GOV", "Gov"], ["NGO", "NGOs"], ["COMPANY", "Companies"]];
   return (
     <section className="glass card roleconsole">
@@ -80,7 +87,7 @@ export function RoleConsole({ snap, run }: { snap: any; run: Run }) {
             <div key={it.id} className="wl-item">
               <span>{it.title}</span>
               {it.actions.filter((a) => a.type !== "_goto").map((a, i) => (
-                <button key={i} className="btn ghost xs" onClick={() => run("act", { type: a.type, actor: role, payload: a.payload })}>{a.label}</button>
+                <button key={i} className="btn ghost xs" onClick={() => fireItem(a)}>{a.label}</button>
               ))}
             </div>
           ))}

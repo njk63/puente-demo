@@ -52,7 +52,7 @@ const ALLOWED: Record<RoleGroup, string[]> = {
   government: ["ANSWER_REQUEST", "APPROVE_NEEDS", "VALIDATE_NEED", "RECORD", "_goto"],
   company: ["ANSWER_REQUEST", "RECORD", "_goto"],
   retail_association: ["ANSWER_REQUEST", "POST_BULLETIN", "RECORD", "_goto"],
-  ngo: ["ANSWER_REQUEST", "CLAIM_NEED", "DECLINE_RECOMMENDATION", "UPDATE_CLAIM", "RELEASE_CLAIM", "DELIVER_NEED", "RECORD", "_goto"],
+  ngo: ["ANSWER_REQUEST", "CLAIM_NEED", "DECLINE_RECOMMENDATION", "UPDATE_CLAIM", "RELEASE_CLAIM", "DELIVER_NEED", "_bulk", "RECORD", "_goto"],
   big_screen: [],
 };
 
@@ -77,9 +77,14 @@ describe("actionItems · only your own records, only your allowed actions", () =
     expect(actionItems(snap, "N1").some((i) => i.actions.some((a) => a.type === "VALIDATE_NEED"))).toBe(false);
   });
 
-  it("an NGO delivers a filled need at its own site, and updates its own aging claim", () => {
-    expect(actionItems(snap, "N1").some((i) => i.id === "del-ND4" && i.actions.some((a) => a.type === "DELIVER_NEED"))).toBe(true);
-    expect(actionItems(snap, "N2").some((i) => i.id === "del-ND4")).toBe(false); // N2 didn't claim it
+  it("an NGO's filled needs collapse to one grouped last-mile row (R55), with Deliver all", () => {
+    const deliver = actionItems(snap, "N1").find((i) => i.id === "deliver-all");
+    expect(deliver).toBeTruthy();
+    expect(deliver!.title).toBe("1 filled need ready for the last mile"); // ND4, goods on hand (atSite)
+    const bulk = deliver!.actions.find((a) => a.type === "_bulk");
+    expect(bulk).toBeTruthy();
+    expect(bulk!.payload).toEqual({ action: "DELIVER_NEED", needIds: ["ND4"] });
+    expect(actionItems(snap, "N2").some((i) => i.id === "deliver-all")).toBe(false); // N2 didn't claim it
     expect(actionItems(snap, "N1").some((i) => i.id === "upd-ND3" && i.actions.some((a) => a.type === "UPDATE_CLAIM"))).toBe(true);
   });
 
