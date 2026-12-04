@@ -12,7 +12,7 @@ export function endGameT(scn: Scenario): number {
 
 export interface GameResult { state: GameState; scores: Scores }
 
-export function runHeadlessGame(scn: Scenario, mode: BotMode = "pact-ideal"): GameResult {
+export function runHeadlessGame(scn: Scenario, mode: BotMode = "coordinated"): GameResult {
   const st = initGame(scn);
   const end = endGameT(scn);
   for (let t = Math.ceil(st.t); t <= end; t++) {

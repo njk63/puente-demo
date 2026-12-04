@@ -1,5 +1,5 @@
 // Precomputed, deterministic playback timeline for Action/Review (§10.0). The
-// whole run is the pact-ideal reference run; the presenter Step/Auto-plays or
+// whole run is the coordinated reference run; the presenter Step/Auto-plays or
 // scrubs through these frames (no re-simulation during playback).
 import type { Scenario, ScColor } from "../scenario.js";
 import { initGame, advanceTo, type GameState } from "./engine.js";
@@ -14,7 +14,7 @@ export interface Frame {
   shelters: { id: string; name: string; lat: number; lon: number; need: number; delivered: number; coverage: number; short: string }[];
   shipments: { id: string; actor: string; commodity: string; from: [number, number]; to: [number, number]; pos: [number, number]; progress: number }[];
   deliveredTotal: number; needTotal: number; coverage: number;
-  strandedSoFar: number; duplicatesSoFar: number; pledgesReleased: number; pledgesTotal: number;
+  strandedSoFar: number; duplicatesSoFar: number; needsPosted: number; needsClaimed: number; needsFilled: number;
   injectsFired: string[]; needsApproved: boolean;
   roadStatus: Record<string, string>; // live road id → open|slow|blocked (projector road styling)
   waiversActive: boolean; routingOrder: boolean; routingDecision: string | null; // EOC board "requests pending"
@@ -34,7 +34,7 @@ function snapshot(st: GameState): Frame {
   const impact = computeImpact(st.scn, st.forecastCategory);
   let dTot = 0, nTot = 0;
   const shelters = st.scn.sites.filter((s) => s.kind === "shelter").map((s) => {
-    const nd = st.needs.find((n) => n.shelterId === s.id);
+    const nd = st.shelterNeeds.find((n) => n.shelterId === s.id);
     let need = 0, del = 0, worst = "", worstGap = 0;
     for (const c of SHELTER_C) {
       const n = nd?.byCommodity[c] ?? 0;
@@ -51,20 +51,22 @@ function snapshot(st: GameState): Frame {
     const pos: [number, number] = [from.lon + (to.lon - from.lon) * pr, from.lat + (to.lat - from.lat) * pr];
     return { id: s.id, actor: s.actor, commodity: s.commodity, from: [from.lon, from.lat] as [number, number], to: [to.lon, to.lat] as [number, number], pos, progress: pr };
   });
-  const pledgesReleased = Object.values(st.pledges).filter((p) => p.status === "released").length;
+  const needsPosted = st.needs.filter((n) => n.status !== "awaiting_eoc").length;
+  const needsClaimed = st.needs.filter((n) => n.status === "claimed").length;
+  const needsFilled = st.needs.filter((n) => n.status === "filled").length;
   return {
     t: st.t, hMinus: st.t + st.scn.clock.startH, color: st.color, category: st.forecastCategory,
     landfallDone: st.landfallDone, frozen: st.frozen, impact, shelters, shipments,
     deliveredTotal: dTot, needTotal: nTot, coverage: nTot ? dTot / nTot : 0,
     strandedSoFar: st.strandedTrucks, duplicatesSoFar: st.duplicateCount,
-    pledgesReleased, pledgesTotal: st.scn.pledges.length, injectsFired: [...st.injectsFired], needsApproved: st.needsApproved,
+    needsPosted, needsClaimed, needsFilled, injectsFired: [...st.injectsFired], needsApproved: st.needsApproved,
     roadStatus: Object.fromEntries(st.roadStatus),
     waiversActive: st.waiversActive, routingOrder: st.routingOrder, routingDecision: st.routingDecision,
     held: st.heldColor != null, heldColor: st.heldColor,
   };
 }
 
-export function buildTimeline(scn: Scenario, mode: BotMode = "pact-ideal"): Timeline {
+export function buildTimeline(scn: Scenario, mode: BotMode = "coordinated"): Timeline {
   const st = initGame(scn);
   const end = endGameT(scn);
   const frames: Frame[] = [snapshot(st)];
