@@ -38,12 +38,12 @@ export function RoleMiniMap({ seat }: { seat: string }) {
       // the player's zone (or all zones) outlined in thin dashed ink, labeled
       m.addLayer({ id: "zone-outline", type: "line", source: "zone-fill", paint: { "line-color": "#111827", "line-width": 1, "line-dasharray": [2, 2], "line-opacity": 0.55 } });
       m.addLayer({ id: "zone-label", type: "symbol", source: "zone-label", layout: { "text-field": ["get", "label"], "text-size": 10, "text-font": ["Noto Sans Regular"], "text-offset": [0, 0] }, paint: { "text-color": "#111827", "text-halo-color": "#fff", "text-halo-width": 1.2 } });
-      m.addLayer({ id: "others", type: "circle", source: "others", paint: { "circle-radius": 3.5, "circle-color": "#9AA3AE", "circle-opacity": 0.5 } });
+      m.addLayer({ id: "others", type: "circle", source: "others", paint: { "circle-radius": 3.5, "circle-color": "#9AA3AE", "circle-stroke-color": "rgba(17,24,39,.85)", "circle-stroke-width": 1.2 } });
       m.addLayer({ id: "shelters-ring", type: "circle", source: "shelters-ring", paint: { "circle-radius": 8, "circle-color": "rgba(255,255,255,0)", "circle-stroke-color": "#111827", "circle-stroke-width": 1.6 } });
       m.addLayer({ id: "shelters", type: "circle", source: "shelters", paint: {
         "circle-radius": ["interpolate", ["linear"], ["get", "coverage"], 0, 2.5, 1, 7],
         "circle-color": ["interpolate", ["linear"], ["get", "coverage"], 0, "#B91C1C", 0.5, "#B45309", 1, "#047857"] } });
-      m.addLayer({ id: "mine", type: "circle", source: "mine", paint: { "circle-radius": 6, "circle-color": accent, "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+      m.addLayer({ id: "mine", type: "circle", source: "mine", paint: { "circle-radius": 6, "circle-color": accent, "circle-stroke-color": "rgba(17,24,39,.85)", "circle-stroke-width": 1.2 } });
       (window as any).__roleMapReady = true;
       ready.current = true; paint();
     });

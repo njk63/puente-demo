@@ -32,7 +32,7 @@ interface ScnGeo {
   track: { h: number; lat: number; lon: number; rTS: number; cone: number; kt: number }[];
   nodes: Record<string, [number, number]>;
   roads: { id: string; nodes: string[] }[];
-  sites: { id: string; name: string; actor: string; kind: string; lat: number; lon: number }[];
+  sites: { id: string; name: string; actor: string; kind: string; lat: number; lon: number; inImpactZone: boolean }[];
   zones: any[];
   roles: any[];
 }
@@ -139,7 +139,9 @@ export function ProjectorMap({ frame, layers, issues }: { frame: any; layers: Re
     m.addLayer({ id: "impact-edge", type: "line", source: "impact", paint: { "line-color": IMPACT_EDGE, "line-width": 0.8 } }, "cone");
     m.addLayer({ id: "sites", type: "circle", source: "sites", paint: {
       "circle-radius": 5, "circle-color": ["match", ["get", "actor"], "GOV", ACTOR_COLOR.GOV, "NGO", ACTOR_COLOR.NGO, "COMPANY", ACTOR_COLOR.COMPANY, "#8B5CF6"],
-      "circle-stroke-color": "rgba(255,255,255,.85)", "circle-stroke-width": 1 } });
+      // Dark stroke for contrast on the light map; red ring for in-impact-zone sites.
+      "circle-stroke-color": ["case", ["==", ["get", "inImpactZone"], true], "#D8322E", "rgba(17,24,39,.85)"],
+      "circle-stroke-width": ["case", ["==", ["get", "inImpactZone"], true], 1.6, 1.2] } });
     // shelters: a coverage "fill bar" — outer dark ring = need, inner dot = coverage color
     m.addLayer({ id: "shelters-ring", type: "circle", source: "shelters", paint: { "circle-radius": 11, "circle-color": "rgba(255,255,255,0)", "circle-stroke-color": "#111827", "circle-stroke-width": 2 } });
     m.addLayer({ id: "shelters", type: "circle", source: "shelters", paint: {
@@ -190,7 +192,7 @@ export function ProjectorMap({ frame, layers, issues }: { frame: any; layers: Re
     // roads (live status)
     S("roads", fc(g.roads.map((r) => ({ type: "Feature", properties: { status: frame.roadStatus?.[r.id] ?? "open" }, geometry: { type: "LineString", coordinates: r.nodes.map((n) => g.nodes[n]).filter(Boolean) } }))));
     // sites by actor
-    S("sites", fc(g.sites.map((s) => ({ type: "Feature", properties: { actor: s.actor }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } }))));
+    S("sites", fc(g.sites.map((s) => ({ type: "Feature", properties: { actor: s.actor, inImpactZone: s.inImpactZone }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } }))));
     // NGO zone outlines (static per scenario)
     const zf = zoneFeatures({ sites: g.sites, zones: g.zones, roles: g.roles });
     S("zonebuf", zf.polys); S("zonelabel", zf.labels);
@@ -223,7 +225,7 @@ function normalize(raw: any): ScnGeo {
     track: raw.forecast.track.map((p: any) => ({ h: p.h, lat: p.lat, lon: p.lon, rTS: p.rTS, cone: p.cone, kt: p.kt ?? 0 })),
     nodes,
     roads: raw.roads.map((r: any) => ({ id: r.id, nodes: r.nodes })),
-    sites: raw.sites.map((s: any) => ({ id: s.id, name: s.name, actor: s.actor, kind: s.kind, lat: s.lat, lon: s.lon })),
+    sites: raw.sites.map((s: any) => ({ id: s.id, name: s.name, actor: s.actor, kind: s.kind, lat: s.lat, lon: s.lon, inImpactZone: !!s.inImpactZone })),
     zones: raw.zones ?? [],
     roles: raw.roles ?? [],
   };

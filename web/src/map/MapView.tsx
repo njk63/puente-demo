@@ -199,8 +199,9 @@ export function MapView() {
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3, 10, 6],
         "circle-color": ["match", ["get", "actor"], "GOV", ACTOR_COLOR.GOV, "NGO", ACTOR_COLOR.NGO, "COMPANY", ACTOR_COLOR.COMPANY, css("--ai") || "#8B5CF6"],
-        "circle-stroke-color": ["case", ["==", ["get", "inImpactZone"], true], "#D8322E", "rgba(0,0,0,.55)"],
-        "circle-stroke-width": ["case", ["==", ["get", "inImpactZone"], true], 1.6, 0.8],
+        // Dark stroke for contrast on the light map; red ring for in-impact-zone sites.
+        "circle-stroke-color": ["case", ["==", ["get", "inImpactZone"], true], "#D8322E", "rgba(17,24,39,.85)"],
+        "circle-stroke-width": ["case", ["==", ["get", "inImpactZone"], true], 1.6, 1.2],
       } });
 
     // ── Action-mode overlays (hidden until Action/Review) ─────────────────────
