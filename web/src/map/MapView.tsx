@@ -152,6 +152,7 @@ export function MapView() {
     if (admin2) {
       for (const f of admin2.features) {
         const a = areaById.get(f.properties?._id);
+        f.properties = f.properties || {}; // GeoJSON allows null properties (match admin0)
         f.properties.vuln = a?.vulnerability ?? -1;
         f.properties.pop = a?.population ?? -1;
       }

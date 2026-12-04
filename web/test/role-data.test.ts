@@ -104,6 +104,10 @@ describe("actionItems · only your own records, only your allowed actions", () =
   it("only the EOC validates the AI estimate and reviews awaiting needs", () => {
     expect(actionItems(snap, "G1").some((i) => i.id === "approve-needs")).toBe(true);
     expect(actionItems(snap, "P3").some((i) => i.id === "approve-needs")).toBe(false);
+    // Other government seats (e.g. G4) must NOT get the EOC-only validate/review rows —
+    // the engine rejects APPROVE_NEEDS/VALIDATE_NEED from non-G1 actors.
+    expect(actionItems(snap, "G4").some((i) => i.id === "approve-needs")).toBe(false);
+    expect(actionItems(snap, "G4").some((i) => i.id === "rev-ND2")).toBe(false);
     expect(actionItems(snap, "G1").some((i) => i.id === "rev-ND2" && i.actions.some((a) => a.type === "VALIDATE_NEED"))).toBe(true);
     expect(actionItems(snap, "N1").some((i) => i.actions.some((a) => a.type === "VALIDATE_NEED"))).toBe(false);
   });

@@ -38,7 +38,6 @@ const ES: Record<string, string> = {
   // home sections
   "Since you last looked": "Desde su última visita", "Nothing new since your last visit.": "Nada nuevo desde su última visita.",
   "Needs your action": "Acciones necesarias",
-  "You're clear for now. New items appear here as the storm advances.": "Todo en orden por ahora. Aparecerán elementos aquí conforme avance la tormenta.",
   "You're clear here for now. New items appear as the storm advances.": "Todo en orden por ahora. Aparecerán elementos conforme avance la tormenta.",
   "Your view of the map": "Su vista del mapa",
   "Open map →": "Abrir mapa →", "Open map": "Abrir mapa", "Open the Map →": "Abrir el mapa →", "Open the full map →": "Abrir el mapa completo →",

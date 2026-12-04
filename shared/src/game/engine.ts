@@ -515,6 +515,9 @@ function doLandfall(st: GameState) {
   for (const sh of st.shipments) {
     if (sh.status === "in_transit") {
       if (sh.departT >= st.landfallGameT) continue;
+      // A truck due to arrive by H0 (etaT <= landfall) is delivered by its ARRIVE
+      // event, which fires on this same tick right after LANDFALL — don't strand it.
+      if (sh.etaT <= st.landfallGameT) continue;
       const to = st.siteById.get(sh.toSiteId)!;
       const pos = shipmentPos(st, sh);
       if (zoneOf(st.scn, to.lat, to.lon).inCore || zoneOf(st.scn, pos.lat, pos.lon).inCore) {
@@ -542,6 +545,7 @@ export function applyAction(st: GameState, a: GameAction): ActionResult {
     case "DISPATCH": return doDispatch(st, a);
     // APPROVE_NEEDS = "validate every AI-estimate need" (nothing waits on validation).
     case "APPROVE_NEEDS": {
+      if (a.actor !== "G1") return reject(st, a, "only the EOC (G1) can validate the AI estimate");
       st.needsApproved = true;
       for (const n of st.needs) if (n.source === "AI" && n.review === "ai_estimate") n.review = "validated";
       emit(st, a.actor, "APPROVE_NEEDS", {});
@@ -560,7 +564,7 @@ export function applyAction(st: GameState, a: GameAction): ActionResult {
       dispatchReadyFills(st);
       return { ok: true };
     }
-    case "ISSUE_WAIVER": st.waiversActive = true; emit(st, a.actor, "ISSUE_WAIVER", {}); dispatchReadyFills(st); return { ok: true };
+    case "ISSUE_WAIVER": if (!st.waiversActive) { st.waiversActive = true; emit(st, a.actor, "ISSUE_WAIVER", {}); dispatchReadyFills(st); } return { ok: true };
     case "SECURE_WAREHOUSE": st.securedWarehouses.add(a.payload.siteId); emit(st, a.actor, "SECURE_WAREHOUSE", a.payload); return { ok: true };
     case "FIRE_INJECT": fireInject(st, a.payload.id); return { ok: true };
     case "FREEZE": freeze(st, a.payload.hours ?? 6); return { ok: true };
@@ -644,6 +648,11 @@ function autoAdoptRequest(st: GameState, id: string) {
   req.status = "auto_adopted"; req.answeredT = st.t;
   emit(st, "ENGINE", "REQUEST_AUTOADOPT", { id: req.id, applied: req.defaultIfUnanswered });
   addBulletin(st, "request", `Request ${req.id} auto-adopted at its deadline: ${req.defaultIfUnanswered}.`);
+  // An auto-adopted waiver/crew-pass defaults to granted, so mirror the explicit-grant
+  // side effect (doAnswerRequest): turn on zone-entry waivers if they were off.
+  if ((req.type === "waiver" || req.type === "crew_pass") && !st.waiversActive) {
+    st.waiversActive = true; emit(st, "ENGINE", "ISSUE_WAIVER", {}); dispatchReadyFills(st);
+  }
 }
 
 // ── needs lifecycle handlers ─────────────────────────────────────────────────

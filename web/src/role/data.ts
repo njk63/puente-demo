@@ -88,15 +88,20 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
           { label: "Negotiate (visibility and authorization, no custody)", type: "ROUTING_DECISION", payload: { decision: "negotiate" }, variant: "ghost" },
           { label: "Reject", type: "ROUTING_DECISION", payload: { decision: "reject" }, variant: "danger" },
         ] });
-    // Validate the AI estimate until done (no deadline text).
-    if (!snap.frame.needsApproved)
-      out.push({ id: "approve-needs", module: "needs", title: "Validate the AI needs estimate", source: "ai",
-        actions: [{ label: "Validate the AI estimate", type: "APPROVE_NEEDS", variant: "primary" }] });
-    // One row per NGO-submitted need awaiting review.
-    for (const n of needs.filter((x: any) => x.status === "awaiting_eoc"))
-      out.push({ id: `rev-${n.id}`, module: "needs", title: `Review ${needNoShort(n.id)} ${commodityNoun(n.commodity)} at ${siteName(snap, n.shelterId)} (from ${roleName(snap, n.source)})`,
-        source: "entity", from: roleName(snap, n.source),
-        actions: [{ label: "Approve", type: "VALIDATE_NEED", payload: { needId: n.id }, variant: "primary" }] });
+    // Validating the AI estimate and reviewing submitted needs are the EOC's job
+    // (G1 only) — the engine rejects both from any other actor, so only offer them to
+    // G1 (other government seats would see buttons that always fail).
+    if (seat === "G1") {
+      // Validate the AI estimate until done (no deadline text).
+      if (!snap.frame.needsApproved)
+        out.push({ id: "approve-needs", module: "needs", title: "Validate the AI needs estimate", source: "ai",
+          actions: [{ label: "Validate the AI estimate", type: "APPROVE_NEEDS", variant: "primary" }] });
+      // One row per NGO-submitted need awaiting review.
+      for (const n of needs.filter((x: any) => x.status === "awaiting_eoc"))
+        out.push({ id: `rev-${n.id}`, module: "needs", title: `Review ${needNoShort(n.id)} ${commodityNoun(n.commodity)} at ${siteName(snap, n.shelterId)} (from ${roleName(snap, n.source)})`,
+          source: "entity", from: roleName(snap, n.source),
+          actions: [{ label: "Approve", type: "VALIDATE_NEED", payload: { needId: n.id }, variant: "primary" }] });
+    }
     // One grouped row for unclaimed needs.
     const unclaimed = needs.filter((x: any) => x.status === "open").length;
     if (unclaimed > 0) out.push({ id: "unclaimed", module: "needs", title: `${unclaimed} need${unclaimed === 1 ? "" : "s"} unclaimed`, source: "platform", actions: gotoNeeds });

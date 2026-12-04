@@ -23,14 +23,15 @@ const room = new GameRoom();
 app.get("/api/game", (_req, res) => res.json(room.snapshot()));
 app.get("/api/game/export.jsonl", (_req, res) => { res.type("text/plain").send(room.exportJsonl()); });
 app.get("/api/game/scores.csv", (_req, res) => {
-  const s = room.snapshot().scores; const t = room.snapshot().today;
+  const snap = room.snapshot(); const s = snap.scores, t = snap.today;
   const pct = (v: number | null) => v == null ? "—" : v.toFixed(3);
+  const num = (v: number | null) => v == null ? "—" : String(v);
   const rows = [["metric", "puente", "today"],
     ["shelter_needs_met_before_landfall", s.shelterNeedsMetBeforeLandfall.toFixed(3), t.shelterNeedsMetBeforeLandfall.toFixed(3)],
     ["trucks_stranded", String(s.trucksStranded), String(t.trucksStranded)],
     ["duplicate_deliveries", String(s.duplicateDeliveries), String(t.duplicateDeliveries)],
     ["needs_claimed_and_filled", pct(s.needsFilled), pct(t.needsFilled)],
-    ["first_shelter_delivery_h", String(s.firstShelterDeliveryH), String(t.firstShelterDeliveryH)]];
+    ["first_shelter_delivery_h", num(s.firstShelterDeliveryH), num(t.firstShelterDeliveryH)]];
   res.type("text/csv").send(rows.map((r) => r.join(",")).join("\n"));
 });
 

@@ -352,6 +352,34 @@ describe("test G4 · granting a waiver or crew-pass request turns on zone-entry 
     applyAction(st, { type: "ANSWER_REQUEST", actor: "G4", payload: { id: req.id, decision: "deny" } });
     expect(st.waiversActive).toBe(false);
   });
+  it("a waiver request left unanswered auto-adopts as granted and activates waivers", () => {
+    const st = initGame(scn);
+    const posted = applyAction(st, { type: "POST_REQUEST", actor: "P1", payload: { to: "G4", type: "waiver", text: "x", windowH: 2 } });
+    expect(posted.ok).toBe(true);
+    expect(st.waiversActive).toBe(false);
+    advanceTo(st, st.t + 3); // past the request's deadline → REQ_AUTOADOPT fires
+    expect(st.requests[st.requests.length - 1].status).toBe("auto_adopted");
+    expect(st.waiversActive).toBe(true);
+  });
+  it("ISSUE_WAIVER is idempotent — a second call emits no duplicate event", () => {
+    const st = initGame(scn);
+    applyAction(st, { type: "ISSUE_WAIVER", actor: "G4" });
+    applyAction(st, { type: "ISSUE_WAIVER", actor: "G4" });
+    expect(st.log.filter((e) => e.type === "ISSUE_WAIVER").length).toBe(1);
+  });
+});
+
+describe("test G1 · only the EOC (G1) may validate the AI needs estimate", () => {
+  it("rejects APPROVE_NEEDS from a non-EOC government seat, accepts it from G1", () => {
+    const st = initGame(scn);
+    const bad = applyAction(st, { type: "APPROVE_NEEDS", actor: "G4" });
+    expect(bad.ok).toBe(false);
+    expect(bad.reason).toMatch(/G1/);
+    expect(st.needsApproved).toBe(false);
+    const good = applyAction(st, { type: "APPROVE_NEEDS", actor: "G1" });
+    expect(good.ok).toBe(true);
+    expect(st.needsApproved).toBe(true);
+  });
 });
 
 describe("test N8 · POST_BULLETIN relays (CENACED / Cruz Roja / EOC)", () => {
