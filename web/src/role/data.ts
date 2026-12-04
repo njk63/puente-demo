@@ -155,6 +155,18 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
   return out;
 }
 
+// What a module page shows in "Needs your action": this module's items, minus any
+// button that just opens this same module (a self-link to the page you're already
+// on), and minus rows left with no real action. Home and other module pages keep
+// those cross-links — only the current module strips its own "Open in <this>".
+export function moduleActionItems(snap: any, seat: string, moduleId: ModuleId): ActionItem[] {
+  const isSelfGoto = (a: RowAction) => a.type === "_goto" && a.payload?.module === moduleId;
+  return actionItems(snap, seat)
+    .filter((i) => i.module === moduleId)
+    .map((i) => ({ ...i, actions: i.actions.filter((a) => !isSelfGoto(a)) }))
+    .filter((i) => i.actions.length > 0);
+}
+
 const ISSUE_KIND_LABEL: Record<string, string> = {
   uncovered_need: "shelters still short", blocked_road: "blocked roads", duplicate: "duplicate records",
 };

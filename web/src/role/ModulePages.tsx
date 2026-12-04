@@ -7,7 +7,7 @@ import { entityById, groupOf, ROLE_GROUPS, JOINABLE_ENTITIES } from "@one-list/s
 import { useGame } from "../game/gameStore";
 import { makeFmtCtx, fmtEvent, commodityLabel, titleStages } from "../format";
 import { useT } from "../i18n";
-import { actionItems, stageCapacity } from "./data";
+import { moduleActionItems, stageCapacity } from "./data";
 import { ActionRows } from "./ActionRows";
 import { useRoleAction } from "./useRoleAction";
 import type { ModuleId } from "./modules";
@@ -40,7 +40,7 @@ const PURPOSE: Record<ModuleId, string> = {
 export function ModulePage({ seat, id }: { seat: string; id: ModuleId }) {
   const { snap } = useGame();
   const { t } = useT();
-  const items = snap ? actionItems(snap, seat).filter((i) => i.module === id) : [];
+  const items = snap ? moduleActionItems(snap, seat, id) : [];
   const group = groupOf(seat) ?? "ngo";
   const body =
     id === "needs" ? <NeedsBody seat={seat} snap={snap} group={group} />

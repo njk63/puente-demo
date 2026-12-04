@@ -3,8 +3,9 @@
 // records and offer only the actions its role is allowed. Built on a synthetic
 // snapshot of the needs model.
 import { describe, it, expect } from "vitest";
-import { actionItems, nextHours, kpis, issueRows } from "../src/role/data";
+import { actionItems, moduleActionItems, nextHours, kpis, issueRows } from "../src/role/data";
 import { JOINABLE_IDS, groupOf, type RoleGroup } from "@one-list/shared";
+import { MODULE_BY_ID } from "../src/role/modules";
 
 // A snapshot (ORANGE, H-20 → game-time 56) seeding one open record for several
 // different entities at once.
@@ -184,5 +185,49 @@ describe("Next hours ladder is non-empty for every role", () => {
   });
   it("a role with no open items still gets the next stage recommendation", () => {
     expect(nextHours(snap, "P4").nextColorSets.length).toBeGreaterThan(0);
+  });
+});
+
+describe("module pages hide self-linking 'Needs your action' rows (bug fix 2)", () => {
+  const MODULE_IDS = Object.keys(MODULE_BY_ID) as (keyof typeof MODULE_BY_ID)[];
+  const selfGoto = (items: any[], mod: string) =>
+    items.some((i) => i.actions.some((a: any) => a.type === "_goto" && a.payload?.module === mod));
+
+  it("no module page shows a button that just opens that same module, for any seat", () => {
+    for (const seat of JOINABLE_IDS) {
+      for (const mod of MODULE_IDS) {
+        const items = moduleActionItems(snap, seat, mod);
+        expect(selfGoto(items, mod), `${seat} on ${mod} still has an "Open in <this module>" button`).toBe(false);
+        expect(items.every((i) => i.actions.length > 0), `${seat} on ${mod} has an empty-action row`).toBe(true);
+      }
+    }
+  });
+
+  it("the Government 'needs unclaimed' shortcut is hidden on Needs but kept on Home", () => {
+    const home = actionItems(snap, "G1");
+    expect(home.some((i) => i.id === "unclaimed")).toBe(true);              // Home keeps the cross-link
+    expect(selfGoto(home.filter((i) => i.module === "needs"), "needs")).toBe(true);
+    const needs = moduleActionItems(snap, "G1", "needs");
+    expect(needs.some((i) => i.id === "unclaimed")).toBe(false);           // Needs hides the self-link
+  });
+
+  it("a row with a real action keeps it, only the redundant self-link is dropped", () => {
+    // N1's "deliver-all" row has Deliver all (_bulk) + Open in Needs (_goto). On the
+    // Needs page the goto is dropped but the real action survives.
+    const row = moduleActionItems(snap, "N1", "needs").find((i) => i.id === "deliver-all");
+    expect(row).toBeTruthy();
+    expect(row!.actions.some((a) => a.type === "_bulk")).toBe(true);
+    expect(row!.actions.some((a) => a.type === "_goto")).toBe(false);
+  });
+
+  it("cross-links to a different module are kept (not self-links)", () => {
+    // A blocked-road issue row lives in Logistics with an 'Open in Logistics' link;
+    // shown on another module it would be a kept cross-link. Here we assert the
+    // Logistics self-link is dropped on Logistics but the row is a real goto elsewhere.
+    const withRoad = { ...snap, issues: [{ id: "BR1", type: "blocked_road", owners: ["N1"], status: "open", text: "Hwy 95D closed" }] };
+    const onLogistics = moduleActionItems(withRoad, "N1", "logistics");
+    expect(selfGoto(onLogistics, "logistics")).toBe(false); // self-link dropped (row hidden, only button was the goto)
+    // On Home the same issue row still carries its 'Open in Logistics' cross-link.
+    expect(actionItems(withRoad, "N1").some((i) => i.actions.some((a) => a.type === "_goto" && a.payload?.module === "logistics"))).toBe(true);
   });
 });
