@@ -339,7 +339,7 @@ function ForecastBody({ seat, snap }: any) {
     <>
       <Card title="The EOC issues the alert color from the official forecast.">
         <p className="rs-note">One forecast (NHC guidance → SMN official forecast → CNPC SIAT-CT color) is the shared trigger.
-          {seat === "G1" ? " You issue alerts. If you don't, the alert issues automatically from the official forecast." : ""} <a href="/">Open the full map →</a></p>
+          {seat === "G1" ? " You issue alerts. If you don't, the alert issues automatically from the official forecast." : ""} <a href="/" target="_blank" rel="noopener">Open the full map →</a></p>
       </Card>
       <Card title="Recommended by stage (advisory)">
         <table className="home-table"><thead><tr><th>Stage</th><th>Recommended</th></tr></thead>

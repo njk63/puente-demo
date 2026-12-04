@@ -43,11 +43,16 @@ interface GameState {
   playerAct: (type: string, payload?: any) => Promise<{ ok: boolean; reason?: string }>;
 }
 
-const SEAT_KEY = "puente.seat", NAME_KEY = "puente.name";
+const SEAT_KEY = "puente.seat", NAME_KEY = "puente.name", PIN_KEY = "puente.pin";
+// The Control page gates every facilitator action on this PIN. It starts at the
+// server default ("0000") so a fresh Control page works out of the box; a custom PIN
+// the facilitator types is remembered across reloads. (An empty PIN meant every
+// button — Next round, Start a new run — returned "bad PIN".)
+const initialPin = (() => { try { return localStorage.getItem(PIN_KEY) ?? "0000"; } catch { return "0000"; } })();
 
 export const useGame = create<GameState>((set, get) => ({
-  socket: null, snap: null, connected: false, pin: "", seat: null,
-  setPin: (p) => set({ pin: p }),
+  socket: null, snap: null, connected: false, pin: initialPin, seat: null,
+  setPin: (p) => { try { localStorage.setItem(PIN_KEY, p); } catch { /* storage unavailable */ } set({ pin: p }); },
   connect: () => {
     if (get().socket) return;
     const socket = io({ transports: ["websocket", "polling"] });

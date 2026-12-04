@@ -71,7 +71,7 @@ export function RoleShell({ seat, active, children }: { seat: string; active: Mo
           {roundTxt && <span> · {roundTxt}</span>}
           {f && <span> · {dayTime(f.hMinus)}</span>}
         </p>
-        <a className="rs-map" href="/"><Icon name="map" /> {t("Map")}</a>
+        <a className="rs-map" href="/" target="_blank" rel="noopener"><Icon name="map" /> {t("Map")}</a>
       </div>
 
       <div className="rs-main">
