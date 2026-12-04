@@ -279,8 +279,10 @@ export function MapView() {
       // pre-season self-reported estimate.
       const level = p.real ? "Confirmed" : "Estimated";
       const cls = p.real ? "status-ok" : "status-fallback";
+      // Seeded platform sites read "Shared by <owner> before the season" (REVISION §C).
+      const src = String(p.sourceTag ?? "").startsWith("Delta-26 seed") ? `Shared by ${p.owner} before the season` : p.sourceTag;
       popupRef.current!.setLngLat((f.geometry as any).coordinates)
-        .setHTML(`<strong>${p.name}</strong><br>${p.owner !== "—" ? p.owner + " · " : ""}${num}<br><span class="${cls}">${level}</span>${p.sourceTag ? ` · <span style="color:var(--muted)">${p.sourceTag}</span>` : ""}`).addTo(m);
+        .setHTML(`<strong>${p.name}</strong><br>${p.owner !== "—" ? p.owner + " · " : ""}${num}<br><span class="${cls}">${level}</span>${src ? ` · <span style="color:var(--muted)">${src}</span>` : ""}`).addTo(m);
     });
     m.on("mouseleave", "sites-pt", () => { m.getCanvas().style.cursor = ""; popupRef.current!.remove(); });
 

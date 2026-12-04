@@ -43,7 +43,6 @@ export function Admin() {
 
   return (
     <div className="page">
-      <div className="rs-illus">Illustrative scenario · fictional storm · no organization has committed to these figures</div>
       <p><a href="/">← Back to the map</a></p>
       <h1>Admin · edit baseline <span className="pill">v{meta.version}</span></h1>
       <div className="notice">Members edit the baseline each season (add/move sites, update capacity, confirm at Blue).

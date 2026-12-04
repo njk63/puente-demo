@@ -42,7 +42,6 @@ export function Explore() {
           <div className="ex-stage"><StageBlock color={f.color} hMinus={f.hMinus} category={f.category} /></div>
         )}
         {!scenario && <BottomBar />}
-        {scenario && <div className="ex-badge">Illustrative scenario · fictional storm · no organization has committed to these figures</div>}
         <ActionBar />
       </div>
     </div>

@@ -9,7 +9,7 @@ const COLORBY: { id: ColorBy; label: string; member?: boolean }[] = [
   { id: "none", label: "None" },
   { id: "population", label: "Population" },
   { id: "risk", label: "Vulnerability" },
-  { id: "tier", label: "Pact readiness", member: true },
+  { id: "tier", label: "Readiness tier", member: true },
   { id: "early_action", label: "Early-action money", member: true },
 ];
 
@@ -47,7 +47,7 @@ export function BottomBar() {
   return (
     <div className="ex-bottom">
       <div className="glass colorby2">
-        <div className="cbnote">No scenario running. Shelter, stock, and warehouse figures are illustrative.</div>
+        <div className="cbnote">No scenario running. Shelter and warehouse figures are a planning baseline.</div>
         <div className="t">Shade areas by</div>
         <div className="opts">
           {COLORBY.map((c) => (
@@ -60,7 +60,7 @@ export function BottomBar() {
             <div className="scale">{[0.25, 0.5, 0.75].map((s) => <i key={s} style={{ background: ramp(s) }} />)}</div>
           </div>
         )}
-        {colorBy === "risk" && <div className="cbnote">Vulnerability is country level, illustrative (INFORM). Municipalities are n/a.</div>}
+        {colorBy === "risk" && <div className="cbnote">Vulnerability is country level (INFORM). Municipalities are n/a.</div>}
       </div>
 
       <div className="glass storms">

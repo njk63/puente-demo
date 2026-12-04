@@ -13,7 +13,6 @@ export function Log() {
   const rows = snap.log.filter((e) => !filter || e.actor.includes(filter) || e.type.includes(filter.toUpperCase())).slice().reverse();
   return (
     <div className="page">
-      <div className="rs-illus">Illustrative scenario · fictional storm · no organization has committed to these figures</div>
       <p><a href="/control">← Control</a> · <a href="/">Map</a></p>
       <h1>Ledger <span className="pill">{snap.logLen} events · {snap.runId}</span></h1>
       <p>Append-only; a correction is a new entry that supersedes the old one. Verification per §8.5b.

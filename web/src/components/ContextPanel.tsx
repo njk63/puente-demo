@@ -16,6 +16,12 @@ function centroid(geom: any): [number, number] | null {
 
 const fmt = (n: number | null | undefined) => (n == null ? "n/a" : n.toLocaleString());
 
+// Seeded platform sites (source_tag starting "Delta-26 seed") read "Shared by
+// <owner> before the season" instead of the raw seed tag (REVISION §C).
+function seedTag(p: any): string | null {
+  return String(p.sourceTag ?? "").startsWith("Delta-26 seed") ? `Shared by ${p.owner} before the season` : null;
+}
+
 export function ContextPanel() {
   const selection = useStore((s) => s.selection);
   const tier = useStore((s) => s.tier);
@@ -45,8 +51,7 @@ function SiteDetail({ id }: { id: string }) {
       <div className="row"><span className="k">Municipality</span><span>{p.municipality || "—"}</span></div>
       <div className="row"><span className="k">Country</span><span>{p.country || "—"}</span></div>
       <div className="row"><span className="k">In impact zone</span><span>{p.inImpactZone ? "Yes" : "No"}</span></div>
-      <div className="row"><span className="k">Data</span><span>{p.real ? "Verified/real" : "Illustrative"}</span></div>
-      <div className="src-tag">Source: {p.sourceTag} ({p.sourceId}) · as of {String(p.asOf).slice(0, 10)}</div>
+      <div className="src-tag">{seedTag(p) ?? `Source: ${p.sourceTag} (${p.sourceId}) · as of ${String(p.asOf).slice(0, 10)}`}</div>
     </div>
   );
 }
@@ -68,12 +73,12 @@ function CountryPanel({ code, member }: { code: string; member: boolean }) {
         <span className="k">Convener</span><span>{c.convener ?? "—"}</span>
         <span className="k">Regional support</span><span>{c.regional_body ?? "none"}</span>
         <span className="k">Population</span><span>{fmt(c.population)}</span>
-        <span className="k">Vulnerability</span><span>{c.risk_index != null ? `${c.risk_index.toFixed(2)} · country level, illustrative` : "n/a"}</span>
+        <span className="k">Vulnerability</span><span>{c.risk_index != null ? `${c.risk_index.toFixed(2)} · country level` : "n/a"}</span>
         <span className="k">Admin-1 / Admin-2</span><span>{d.admin1Count} / {d.admin2Count}</span>
       </div>
       {member ? (
         <>
-          <div className="group-title">Pact (Member)</div>
+          <div className="group-title">Coordination (Member)</div>
           <div className="kv">
             <span className="k">Readiness tier</span><span className={tierCls}>{c.tier}</span>
             <span className="k">Business seat today</span><span>{c.business_seat_today}</span>
@@ -144,7 +149,7 @@ function AreaSummary({ member }: { member: boolean }) {
         // totals; null ("n/a") when there is no population data inside (R39)
         const population = placePop > 0 ? placePop : admin2KnownPop > 0 ? admin2KnownPop : null;
         const populationBasis = placePop > 0
-          ? `Σ ${placesIn.length} populated places inside the area, pact countries (illustrative)${admin2WithPop ? ` · ${admin2WithPop} admin-2 w/ census pop` : ""}`
+          ? `Σ ${placesIn.length} populated places inside the area, Puente countries${admin2WithPop ? ` · ${admin2WithPop} admin-2 w/ census pop` : ""}`
           : admin2KnownPop > 0 ? `Σ ${admin2WithPop} admin-2 areas with census population` : "no population data inside the shape";
         if (!cancelled) setR({
           label: summaryLabel ?? "Drawn polygon", countryCodes, byKind: kindCount(inScope), inScopeCount: inScope.length,

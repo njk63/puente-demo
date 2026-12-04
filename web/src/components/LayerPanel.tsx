@@ -8,8 +8,8 @@ const RANK = { PUBLIC: 0, MEMBER: 1, EOC: 2 } as const;
 // plants are Public — only storm-season stock ranges and supply routes are Member.
 const MEMBER_KINDS = new Set(["warehouse"]);
 // Visible swatches on the light theme (R46): no near-white dots.
-const SWATCH: Record<string, string> = { Hazard: "#64748B", Government: "#475569", NGOs: "#0E9FB8", Companies: "#D6368E", Pact: "#8B5CF6" };
-const TOG_CLASS: Record<string, string> = { Government: "gov", NGOs: "", Companies: "co", Pact: "" };
+const SWATCH: Record<string, string> = { Hazard: "#64748B", Government: "#475569", NGOs: "#0E9FB8", Companies: "#D6368E", Coordination: "#8B5CF6" };
+const TOG_CLASS: Record<string, string> = { Government: "gov", NGOs: "", Companies: "co", Coordination: "" };
 
 // Layer rail (DESIGN Explore mockup): one pill per owner group with a round
 // swatch and a count; a group opens to its sub-layers. Toggling the group or any

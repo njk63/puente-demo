@@ -41,15 +41,13 @@ export function RoleShell({ seat, active, children }: { seat: string; active: Mo
   const mods = visibleModules(group);
   const tabIds: ModuleId[] = ["home", ...TABS[group]];
 
-  // Scenario-bar line: "Hurricane Delta-26 (fictional) · Advisory 9 · Round 3 of 4 · Day 3, 15:00"
+  // Scenario-bar line: "Hurricane Delta-26 · Advisory 9 · Day 3, 15:00" (no rounds,
+  // no "(fictional)" on player views; the Landfall marker stays at Red).
   const advisory = round && Number.isInteger(round.n) ? round.n + 6 : null;
-  const roundTxt = round ? (Number.isInteger(round.n) && round.n > 0 ? `${t("Round")} ${round.n} ${t("of")} 4` : round.n === 3.5 ? t("Landfall") : "") : "";
+  const roundTxt = round && round.n === 3.5 ? t("Landfall") : "";
 
   return (
     <div className="role-shell" style={{ ["--accent" as any]: accent }}>
-      {/* Illustrative badge as the full-width top banner (R44 / non-negotiable #5) */}
-      <div className="rs-illus">{t("Illustrative scenario · fictional storm · no organization has committed to these figures")}</div>
-
       {/* Header */}
       <header className="rs-header">
         <a className="rs-brand" href="/role"><BridgeLogo size={30} /><span className="rs-name">Puente</span></a>
@@ -68,7 +66,7 @@ export function RoleShell({ seat, active, children }: { seat: string; active: Mo
 
       {/* Scenario bar */}
       <div className="rs-scenario">
-        <p className="rs-storm"><b>Hurricane Delta-26</b> <span>{t("(fictional)")}</span>
+        <p className="rs-storm"><b>Hurricane Delta-26</b>
           {advisory != null && <span> · {t("Advisory")} {advisory}</span>}
           {roundTxt && <span> · {roundTxt}</span>}
           {f && <span> · {dayTime(f.hMinus)}</span>}

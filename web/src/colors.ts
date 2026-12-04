@@ -7,13 +7,14 @@ export const TIER_COLOR: Record<string, string> = {
   Ready: "#1FA35B", "Add a business seat": "#E7B416", "Exception lane": "#EA6A12",
 };
 
-// Owner grouping for the layer panel (Hazard · Government · NGOs · Companies · Pact).
+// Owner grouping for the layer panel (Hazard · Government · NGOs · Companies ·
+// Coordination). The layer id stays "layer-pact" for URL-state compatibility.
 export const LAYER_GROUPS = [
   { id: "layer-hazard", group: "Hazard", color: "#C3CAD2", kinds: ["track"] },
   { id: "layer-government", group: "Government", color: ACTOR_COLOR.GOV, kinds: ["eoc", "hospital", "airport", "port", "shelter", "cell"] },
   { id: "layer-ngos", group: "NGOs", color: ACTOR_COLOR.NGO, kinds: ["hub", "office", "warehouse", "collection", "staging"] },
   { id: "layer-companies", group: "Companies", color: ACTOR_COLOR.COMPANY, kinds: ["store", "dc", "plant"] },
-  { id: "layer-pact", group: "Pact", color: "#8B5CF6", kinds: [] },
+  { id: "layer-pact", group: "Coordination", color: "#8B5CF6", kinds: [] },
 ] as const;
 
 // Cool-blue, desaturated ramp for baseline choropleths (population, vulnerability,

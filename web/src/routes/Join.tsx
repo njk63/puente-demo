@@ -30,7 +30,6 @@ export function Join() {
     <div className="join-page">
       <div className="join-head">
         <div className="join-wm">Puente</div>
-        <div className="join-illus">Illustrative scenario · fictional storm · no organization has committed to these figures</div>
       </div>
 
       {seat && (
