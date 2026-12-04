@@ -10,12 +10,16 @@ export function fmtH(hMinus: number): string {
 // ledger stores typed records with ids/codes; the room-facing surfaces turn those
 // into words: who, the need number, item, quantity with unit, site name.
 
+// Commodity labels mirror data/scenario-delta26.json `conversions.commodities[].label`
+// — the one source of commodity names, so no screen mixes e.g. "tarps" with "Relief
+// supplies". makeFmtCtx() also reads the live snapshot's labels where available.
+
 // Commodity codes → words with their unit, singular or plural by quantity.
 const ITEM_WORDS: Record<string, [one: string, many: string]> = {
   WAT: ["pallet of water", "pallets of water"],
-  FOD: ["pallet of food", "pallets of food"],
+  FOD: ["pallet of food rations", "pallets of food rations"],
   HYG: ["pallet of hygiene kits", "pallets of hygiene kits"],
-  NFI: ["pallet of relief supplies", "pallets of relief supplies"],
+  NFI: ["pallet of mats/blankets/tarps", "pallets of mats/blankets/tarps"],
   GEN: ["generator", "generators"],
   SAW: ["chainsaw", "chainsaws"],
 };
@@ -26,9 +30,9 @@ function itemWords(commodity: string, qty: number): string {
 }
 export const qtyItem = (commodity: string, qty: number) => `${qty} ${itemWords(commodity, qty)}`;
 
-// Commodity in words for operator pickers (no codes).
+// Commodity in words for operator pickers (no codes). Mirrors the scenario labels.
 const COMMODITY_LABEL: Record<string, string> = {
-  WAT: "Water", FOD: "Food", HYG: "Hygiene kits", NFI: "Relief supplies", GEN: "Generators", SAW: "Chainsaws",
+  WAT: "Water", FOD: "Food rations", HYG: "Hygiene kits", NFI: "Mats/blankets/tarps", GEN: "Generators", SAW: "Chainsaws",
 };
 export const commodityLabel = (c: string) => COMMODITY_LABEL[c] ?? c;
 
@@ -44,8 +48,9 @@ const STAGE_TITLE: Record<string, string> = { BLUE: "Blue", GREEN: "Green", YELL
 export const stageTitle = (c: string) => STAGE_TITLE[c] ?? c;
 export const titleStages = (s: string) => (s || "").replace(/\b(BLUE|GREEN|YELLOW|ORANGE|RED|AFTER)\b/g, (m) => STAGE_TITLE[m] ?? m);
 
-// Commodity as a lowercase noun for mid-sentence use ("the water shipment").
-const COMMODITY_NOUN: Record<string, string> = { WAT: "water", FOD: "food", HYG: "hygiene", NFI: "relief", GEN: "generators", SAW: "chainsaw" };
+// Commodity as a lowercase noun for mid-sentence use ("the water shipment"). Mirrors
+// the scenario labels, lowercased.
+const COMMODITY_NOUN: Record<string, string> = { WAT: "water", FOD: "food rations", HYG: "hygiene kits", NFI: "mats/blankets/tarps", GEN: "generators", SAW: "chainsaw" };
 export const commodityNoun = (c: string) => COMMODITY_NOUN[c] ?? String(c).toLowerCase();
 
 // A need shown to people as "#1", "#2" (ids are "ND1", "ND2" …).
@@ -64,6 +69,7 @@ export interface FmtCtx {
   siteName: (id: string) => string;
   shipment: (id: string) => any;
   inject: (id: string) => any;
+  commodityLabel: (code: string) => string;
 }
 
 // Build the lookups from a live game snapshot once per render.
@@ -85,6 +91,9 @@ export function makeFmtCtx(snap: any): FmtCtx {
     },
     shipment: (id) => shipments.get(id),
     inject: (id) => injects.get(id),
+    // The scenario's commodity label from the live snapshot, falling back to the
+    // mirrored constant — one source everywhere (no "tarps" vs "Relief supplies").
+    commodityLabel: (code) => (snap.commodities?.[code]?.label as string) ?? commodityLabel(code),
   };
 }
 

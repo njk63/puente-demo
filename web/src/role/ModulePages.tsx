@@ -154,7 +154,7 @@ function NeedsBody({ seat, snap, group }: any) {
                 <tr key={n.id}>
                   <td>{n.id.replace(/^ND/, "#")}</td>
                   <td>{siteWords((snap?.sites ?? []).find((s: any) => s.id === n.shelterId)?.name ?? n.shelterId)}<span className="muted"> {zoneShort(snap, n.zoneId)}</span></td>
-                  <td>{commodityLabel(n.commodity)}</td>
+                  <td>{ctx ? ctx.commodityLabel(n.commodity) : commodityLabel(n.commodity)}</td>
                   <td>{needQtyPeople(n)}</td>
                   <td>{confidenceLabel(n)}</td>
                   <td>{ctx ? needSourceLabel(n, ctx.roleName) : n.source}</td>

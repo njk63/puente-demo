@@ -4,6 +4,7 @@
 // pure function of (snap, seat) so it can be unit-tested per role.
 import { groupOf, type RoleGroup } from "@one-list/shared";
 import type { ModuleId } from "./modules";
+import { commodityLabel, commodityNoun } from "../format";
 
 const ORDER = ["BLUE", "GREEN", "YELLOW", "ORANGE", "RED", "AFTER"];
 const nextColor = (c: string) => ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(c) + 1)];
@@ -14,7 +15,6 @@ const STAGE_ADVICE: Record<string, string> = {
   YELLOW: "Into NGO warehouses. Waivers issued.", ORANGE: "Finish shelter deliveries. Hold the rest outside.",
   RED: "Hold. Everyone shelters.", AFTER: "Water, food, power, then debris.",
 };
-const COMMODITY: Record<string, string> = { WAT: "water", FOD: "food", HYG: "hygiene kits", NFI: "tarps", GEN: "generators", SAW: "chainsaws" };
 const COMPANY_ITEMS: Record<string, string[]> = { P1: ["GEN", "NFI"], P2: ["FOD", "HYG"], P3: ["WAT"] };
 const CLAIM_LAPSE_H = 6;
 const isNgo = (id: string) => /^N[1-4]$/.test(id);
@@ -81,7 +81,7 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
         actions: [{ label: "Validate the AI estimate", type: "APPROVE_NEEDS", variant: "primary" }] });
     // One row per NGO-submitted need awaiting review.
     for (const n of needs.filter((x: any) => x.status === "awaiting_eoc"))
-      out.push({ id: `rev-${n.id}`, module: "needs", title: `Review ${needNoShort(n.id)} ${COMMODITY[n.commodity] ?? n.commodity} at ${siteName(snap, n.shelterId)} (from ${roleName(snap, n.source)})`,
+      out.push({ id: `rev-${n.id}`, module: "needs", title: `Review ${needNoShort(n.id)} ${commodityNoun(n.commodity)} at ${siteName(snap, n.shelterId)} (from ${roleName(snap, n.source)})`,
         source: "entity", from: roleName(snap, n.source),
         actions: [{ label: "Approve", type: "VALIDATE_NEED", payload: { needId: n.id }, variant: "primary" }] });
     // One grouped row for unclaimed needs.
@@ -105,14 +105,14 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
   if (group === "ngo") {
     // EOC recommended a need to you.
     for (const n of needs.filter((x: any) => x.recommendedTo === seat))
-      out.push({ id: `rec-${n.id}`, module: "needs", title: `EOC recommends ${needNoShort(n.id)} ${COMMODITY[n.commodity] ?? n.commodity} at ${siteName(snap, n.shelterId)}`,
+      out.push({ id: `rec-${n.id}`, module: "needs", title: `EOC recommends ${needNoShort(n.id)} ${commodityNoun(n.commodity)} at ${siteName(snap, n.shelterId)}`,
         source: "platform", actions: [
           { label: "Claim", type: "CLAIM_NEED", payload: { needId: n.id }, variant: "primary" },
           { label: "Decline", type: "DECLINE_RECOMMENDATION", payload: { needId: n.id }, variant: "ghost" },
         ] });
     // Your claims approaching their reopen time (update to keep them).
     for (const n of needs.filter((x: any) => x.claimedBy === seat && x.status === "claimed" && !x.offeredBy && x.lastUpdateT != null && now - x.lastUpdateT >= CLAIM_LAPSE_H - 2))
-      out.push({ id: `upd-${n.id}`, module: "needs", title: `${needNoShort(n.id)} ${COMMODITY[n.commodity] ?? n.commodity} at ${siteName(snap, n.shelterId)}`,
+      out.push({ id: `upd-${n.id}`, module: "needs", title: `${needNoShort(n.id)} ${commodityNoun(n.commodity)} at ${siteName(snap, n.shelterId)}`,
         source: "entity", deadline: `Reopens at ${atH(n.lastUpdateT + CLAIM_LAPSE_H)} unless updated`,
         actions: [{ label: "Update", type: "UPDATE_CLAIM", payload: { needId: n.id }, variant: "primary" }] });
     // Filled needs whose goods are actually on hand at your site — the last mile.
@@ -244,13 +244,13 @@ export function roleTable(snap: any, seat: string): TableSpec {
   const statusWord = (n: any) => n.status === "filled" ? (n.deliveredT != null ? "Delivered" : "Filled") : n.status === "claimed" ? "Claimed" : n.status === "open" ? "Open" : "Awaiting EOC";
   if (group === "company") {
     const rows = needs.filter((n: any) => n.offeredBy === seat).map((n: any) => [
-      COMMODITY[n.commodity] ?? n.commodity, n.claimedBy ? roleName(snap, n.claimedBy) : "—", siteName(snap, n.shelterId), statusWord(n),
+      commodityLabel(n.commodity), n.claimedBy ? roleName(snap, n.claimedBy) : "—", siteName(snap, n.shelterId), statusWord(n),
     ]);
     return { title: "Needs you're filling", head: ["Item", "To NGO", "Shelter", "Status"], rows };
   }
   if (group === "retail_association") {
     const rows = needs.filter((n: any) => n.status === "claimed" && !n.offeredBy).map((n: any) => [
-      COMMODITY[n.commodity] ?? n.commodity, roleName(snap, n.claimedBy), siteName(snap, n.shelterId),
+      commodityLabel(n.commodity), roleName(snap, n.claimedBy), siteName(snap, n.shelterId),
     ]);
     return { title: "Needs waiting for a supplier", head: ["Item", "Claimed by", "Shelter"], rows };
   }
@@ -309,7 +309,7 @@ export function sheltersShort(snap: any, seat: string, limitToZone = false): She
   const ids = z ? new Set<string>(z.shelters) : null;
   return (snap?.frame?.shelters ?? [])
     .filter((s: any) => s.coverage < 0.999 && (!ids || ids.has(s.id)))
-    .map((s: any) => ({ name: siteName(snap, s.id), coverage: s.coverage, shortOf: s.short ? (COMMODITY[s.short] ?? s.short) : "supplies" }));
+    .map((s: any) => ({ name: siteName(snap, s.id), coverage: s.coverage, shortOf: s.short ? commodityNoun(s.short) : "supplies" }));
 }
 
 // Hours until the next color opens, for the alert band "Red in about N h" line.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useGame } from "../game/gameStore";
 import { RoleConsole } from "./RoleConsole";
-import { fmtH, makeFmtCtx, qtyItem, issueLabel, issueText, fmtEvent, commodityLabel } from "../format";
+import { fmtH, makeFmtCtx, qtyItem, issueLabel, issueText, fmtEvent } from "../format";
 import { onStage, STAGE_META } from "../components/design";
 import { zoneShort, needSourceLabel, needReviewLabel, needStatusLabel, needSupplierLabel, needQtyPeople, confidenceLabel } from "../needs";
 
@@ -149,7 +149,7 @@ function NeedsPanel({ snap, run }: { snap: any; run: (t: string, p?: any) => voi
               <tr key={n.id}>
                 <td>{n.id.replace(/^ND/, "#")}</td>
                 <td>{ctx.siteName(n.shelterId)}<span className="muted"> {zoneShort(snap, n.zoneId)}</span></td>
-                <td>{commodityLabel(n.commodity)}</td>
+                <td>{ctx.commodityLabel(n.commodity)}</td>
                 <td>{needQtyPeople(n)}</td>
                 <td>{confidenceLabel(n)}</td>
                 <td>{needSourceLabel(n, ctx.roleName)}</td>
@@ -214,7 +214,7 @@ function EocBoard({ snap }: { snap: any }) {
         </div>
         <div>
           <div className="eoc-h">Awaiting EOC review ({awaiting.length})</div>
-          {awaiting.slice(0, 8).map((n: any) => <div key={n.id} className="eoc-item ex">{n.id.replace(/^ND/, "#")} {commodityLabel(n.commodity)} · {ctx.roleName(n.source)}</div>)}
+          {awaiting.slice(0, 8).map((n: any) => <div key={n.id} className="eoc-item ex">{n.id.replace(/^ND/, "#")} {ctx.commodityLabel(n.commodity)} · {ctx.roleName(n.source)}</div>)}
           {awaiting.length === 0 && <div className="eoc-item eoc-count">none waiting</div>}
         </div>
         <div>

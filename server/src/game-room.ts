@@ -196,6 +196,7 @@ export class GameRoom {
         from: s.fromSiteId, to: s.toSiteId, status: s.status, needId: s.needId,
         verification: shipmentVerification(this.st, s), statusWords: shipmentStatusWords(this.st, s),
       })),
+      commodities: this.scn.conversions.commodities, // code → { label, … }; the one source of commodity labels
       roles: this.scn.roles,
       sites: this.scn.sites.map((s) => ({ id: s.id, name: s.name, kind: s.kind, actor: s.actor, role: s.role, municipality: s.municipality, lat: s.lat, lon: s.lon })),
       rounds: this.scn.clock.rounds,

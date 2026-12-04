@@ -3,7 +3,7 @@
 // actionItems the role page uses), and the needs it can act on — each fired as that
 // entity through the engine (REVISION §B). Control may keep run-the-session words.
 import { useState } from "react";
-import { fmtH, makeFmtCtx, commodityLabel } from "../format";
+import { fmtH, makeFmtCtx } from "../format";
 import { STAGE_META } from "../components/design";
 import { actionItems } from "../role/data";
 import { needQtyPeople, needStatusLabel, zoneShort } from "../needs";
@@ -130,7 +130,7 @@ function NeedsActions({ snap, role, actor, run, ctx }: { snap: any; role: string
         <div className="wl-h">{actor === "COMPANY" ? "Needs you can fill" : role === "G1" ? "Needs awaiting review" : "Needs in reach"}</div>
         {rows.map(({ n, actions }) => (
           <div key={n.id} className="wl-item">
-            <span>{n.id.replace(/^ND/, "#")} {commodityLabel(n.commodity)} {needQtyPeople(n)} · {ctx.siteName(n.shelterId)} <span className="muted">{zoneShort(snap, n.zoneId)}</span> — {needStatusLabel(n, ctx.roleName)}</span>
+            <span>{n.id.replace(/^ND/, "#")} {ctx.commodityLabel(n.commodity)} {needQtyPeople(n)} · {ctx.siteName(n.shelterId)} <span className="muted">{zoneShort(snap, n.zoneId)}</span> — {needStatusLabel(n, ctx.roleName)}</span>
             {actions.map((a, i) => <button key={i} className="btn ghost xs" onClick={() => run("act", { type: a.type, actor: role, payload: a.payload })}>{a.label}</button>)}
           </div>
         ))}
