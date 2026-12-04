@@ -31,13 +31,6 @@ const Site = z.object({
   node: z.string(), capacityPeople: z.number().optional(), capacityPallets: z.number().optional(),
   generators: z.number().optional(), real: z.boolean(),
 });
-const Holding = z.object({
-  siteId: z.string(), commodity: Commodity, rangeLow: z.number(), rangeHigh: z.number(), confirmed: z.number(),
-});
-const Pledge = z.object({
-  id: z.string(), company: z.string(), commodity: Commodity, qty: z.number().positive(),
-  fromSiteId: z.string(), releaseColor: Color, receiver: z.string(), toSiteId: z.string(),
-});
 const Inject = z.object({
   id: z.string(), round: z.number(), atH: z.number(), title: z.string(), text: z.string(),
   effects: z.array(z.record(z.any())),
@@ -50,7 +43,7 @@ const Zone = z.object({
 });
 
 export const ScenarioSchema = z.object({
-  meta: z.object({ name: z.string(), illustrative: z.literal(true), badge: z.string() }),
+  meta: z.object({ name: z.string(), illustrative: z.literal(true) }),
   clock: z.object({ startH: z.number(), landfallH: z.number(), defaultRate: z.number(), rounds: z.array(Round).min(1) }),
   forecast: z.object({
     preInject: z.object({ landfallH: z.number(), category: z.number() }),
@@ -61,8 +54,6 @@ export const ScenarioSchema = z.object({
   nodes: z.record(z.array(z.number()).length(2)),
   roads: z.array(Road).min(1),
   sites: z.array(Site).min(1),
-  holdings: z.array(Holding),
-  pledges: z.array(Pledge),
   conversions: z.object({
     commodities: z.record(z.object({ label: z.string(), perPerson72h: z.number(), palletUnits: z.number() })),
     truckPallets: z.number(), generatorRule: z.object({ capLE600: z.number(), capGT600: z.number() }),
@@ -94,13 +85,10 @@ export function loadScenario(raw: unknown): Scenario {
   const siteIds = new Set(s.sites.map((x) => x.id));
   const nodeIds = new Set(Object.keys(s.nodes));
   const problems: string[] = [];
-  for (const p of s.pledges) {
-    if (!siteIds.has(p.fromSiteId)) problems.push(`pledge ${p.id}: fromSiteId ${p.fromSiteId} not a site`);
-    if (!siteIds.has(p.toSiteId)) problems.push(`pledge ${p.id}: toSiteId ${p.toSiteId} not a site`);
-  }
-  for (const h of s.holdings) if (!siteIds.has(h.siteId)) problems.push(`holding: siteId ${h.siteId} not a site`);
   for (const site of s.sites) if (!nodeIds.has(site.node)) problems.push(`site ${site.id}: node ${site.node} not in nodes`);
   for (const road of s.roads) for (const n of road.nodes) if (!nodeIds.has(n)) problems.push(`road ${road.id}: node ${n} not in nodes`);
+  // Zones reference shelters and an NGO role (REVISION V4).
+  for (const z of s.zones ?? []) for (const sh of z.shelters) if (!siteIds.has(sh)) problems.push(`zone ${z.id}: shelter ${sh} not a site`);
   if (problems.length) throw new Error(`Invalid scenario — ${problems.length} reference problem(s):\n${problems.map((p) => "  · " + p).join("\n")}`);
   return s;
 }

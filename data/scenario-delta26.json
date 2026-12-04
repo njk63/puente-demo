@@ -1,8 +1,7 @@
 {
   "meta": {
     "name": "Hurricane Delta-26",
-    "illustrative": true,
-    "badge": "Illustrative scenario · fictional storm · no organization has committed to these figures"
+    "illustrative": true
   },
   "clock": {
     "startH": -76,
@@ -105,7 +104,7 @@
       },
       {
         "h": 0,
-        "lat": 16.80,
+        "lat": 16.8,
         "lon": -99.92,
         "kt": 125,
         "rHur": 35,
@@ -149,7 +148,7 @@
       "lon": -99.501,
       "population": 283354,
       "popSource": "INEGI Census 2020 (REAL)",
-      "vulnerability": 0.40
+      "vulnerability": 0.4
     },
     {
       "code": "SMA",
@@ -163,8 +162,8 @@
     {
       "code": "BJZ",
       "name": "Benito Juárez (San Jerónimo)",
-      "lat": 17.140,
-      "lon": -100.470,
+      "lat": 17.14,
+      "lon": -100.47,
       "population": null,
       "popSource": "FETCH pending — n/a (INEGI/DataMéxico unreachable at build; §9.1 shows n/a)",
       "vulnerability": 0.66
@@ -172,8 +171,8 @@
     {
       "code": "TEC",
       "name": "Técpan de Galeana",
-      "lat": 17.220,
-      "lon": -100.630,
+      "lat": 17.22,
+      "lon": -100.63,
       "population": null,
       "popSource": "FETCH pending — n/a (INEGI/DataMéxico unreachable at build; §9.1 shows n/a)",
       "vulnerability": 0.64
@@ -216,7 +215,7 @@
     ],
     "CHI": [
       17.55,
-      -99.50
+      -99.5
     ],
     "JRE": [
       17.16,
@@ -243,7 +242,7 @@
       -101.55
     ],
     "SMA": [
-      16.80,
+      16.8,
       -99.39
     ]
   },
@@ -280,7 +279,7 @@
         "JRE",
         "ACA"
       ],
-      "hours": 3.0,
+      "hours": 3,
       "status": "open"
     },
     {
@@ -293,7 +292,7 @@
         "TEC",
         "ZIH"
       ],
-      "hours": 4.0,
+      "hours": 4,
       "status": "open"
     },
     {
@@ -341,8 +340,8 @@
       "kind": "shelter",
       "actor": "GOV",
       "owner": "Guerrero Civil Protection",
-      "lat": 16.910,
-      "lon": -99.790,
+      "lat": 16.91,
+      "lon": -99.79,
       "municipality": "ACA",
       "capacityPeople": 900,
       "node": "ACA",
@@ -367,8 +366,8 @@
       "kind": "shelter",
       "actor": "GOV",
       "owner": "Guerrero Civil Protection",
-      "lat": 16.810,
-      "lon": -99.800,
+      "lat": 16.81,
+      "lon": -99.8,
       "municipality": "ACA",
       "capacityPeople": 600,
       "node": "ACA",
@@ -380,8 +379,8 @@
       "kind": "shelter",
       "actor": "GOV",
       "owner": "Guerrero Civil Protection",
-      "lat": 16.890,
-      "lon": -99.990,
+      "lat": 16.89,
+      "lon": -99.99,
       "municipality": "ACA",
       "capacityPeople": 500,
       "node": "ACA",
@@ -419,8 +418,8 @@
       "kind": "shelter",
       "actor": "GOV",
       "owner": "Guerrero Civil Protection",
-      "lat": 16.950,
-      "lon": -100.060,
+      "lat": 16.95,
+      "lon": -100.06,
       "municipality": "COY",
       "capacityPeople": 400,
       "node": "COY",
@@ -445,8 +444,8 @@
       "kind": "shelter",
       "actor": "GOV",
       "owner": "Guerrero Civil Protection",
-      "lat": 17.140,
-      "lon": -100.470,
+      "lat": 17.14,
+      "lon": -100.47,
       "municipality": "BJZ",
       "capacityPeople": 400,
       "node": "BJZ",
@@ -458,8 +457,8 @@
       "kind": "shelter",
       "actor": "GOV",
       "owner": "Guerrero Civil Protection",
-      "lat": 17.220,
-      "lon": -100.630,
+      "lat": 17.22,
+      "lon": -100.63,
       "municipality": "TEC",
       "capacityPeople": 500,
       "node": "TEC",
@@ -484,8 +483,8 @@
       "kind": "hospital",
       "actor": "GOV",
       "owner": "Guerrero Health",
-      "lat": 16.860,
-      "lon": -99.880,
+      "lat": 16.86,
+      "lon": -99.88,
       "municipality": "ACA",
       "generators": 3,
       "node": "ACA",
@@ -511,7 +510,7 @@
       "actor": "GOV",
       "owner": "Telecom",
       "lat": 16.863,
-      "lon": -99.870,
+      "lon": -99.87,
       "municipality": "ACA",
       "generators": 30,
       "node": "ACA",
@@ -537,8 +536,8 @@
       "actor": "COMPANY",
       "owner": "Home Depot Mexico",
       "role": "P1",
-      "lat": 16.790,
-      "lon": -99.800,
+      "lat": 16.79,
+      "lon": -99.8,
       "municipality": "ACA",
       "node": "ACA",
       "real": true
@@ -550,8 +549,8 @@
       "actor": "COMPANY",
       "owner": "Home Depot Mexico",
       "role": "P1",
-      "lat": 19.60,
-      "lon": -99.20,
+      "lat": 19.6,
+      "lon": -99.2,
       "municipality": "CDMX",
       "node": "CDMX",
       "real": false
@@ -563,8 +562,8 @@
       "actor": "COMPANY",
       "owner": "Walmart de México",
       "role": "P2",
-      "lat": 16.870,
-      "lon": -99.870,
+      "lat": 16.87,
+      "lon": -99.87,
       "municipality": "ACA",
       "node": "ACA",
       "real": false
@@ -589,8 +588,8 @@
       "actor": "COMPANY",
       "owner": "Coca-Cola FEMSA",
       "role": "P3",
-      "lat": 16.900,
-      "lon": -99.850,
+      "lat": 16.9,
+      "lon": -99.85,
       "municipality": "ACA",
       "node": "ACA",
       "real": false
@@ -603,7 +602,7 @@
       "owner": "Coca-Cola FEMSA",
       "role": "P3",
       "lat": 19.55,
-      "lon": -99.10,
+      "lon": -99.1,
       "municipality": "CDMX",
       "node": "CDMX",
       "real": false
@@ -628,8 +627,8 @@
       "actor": "COMPANY",
       "owner": "National Carrier",
       "role": "L1",
-      "lat": 17.540,
-      "lon": -99.490,
+      "lat": 17.54,
+      "lon": -99.49,
       "municipality": "CHI",
       "node": "CHI",
       "real": false
@@ -642,7 +641,7 @@
       "owner": "Cruz Roja Mexicana",
       "role": "N1",
       "lat": 17.545,
-      "lon": -99.500,
+      "lon": -99.5,
       "municipality": "CHI",
       "capacityPallets": 400,
       "node": "CHI",
@@ -655,8 +654,8 @@
       "actor": "NGO",
       "owner": "Cruz Roja Mexicana",
       "role": "N1",
-      "lat": 16.860,
-      "lon": -99.870,
+      "lat": 16.86,
+      "lon": -99.87,
       "municipality": "ACA",
       "capacityPallets": 150,
       "node": "ACA",
@@ -669,8 +668,8 @@
       "actor": "NGO",
       "owner": "Red BAMX",
       "role": "N2",
-      "lat": 16.870,
-      "lon": -99.860,
+      "lat": 16.87,
+      "lon": -99.86,
       "municipality": "ACA",
       "capacityPallets": 120,
       "node": "ACA",
@@ -684,18 +683,32 @@
       "owner": "Cáritas Acapulco",
       "role": "N3",
       "lat": 16.855,
-      "lon": -99.890,
+      "lon": -99.89,
       "municipality": "ACA",
       "capacityPallets": 40,
       "node": "ACA",
       "real": false
     },
     {
-      "id": "STG-JRE",
-      "name": "Pact staging · Tierra Colorada",
+      "id": "WCK-ACA",
+      "name": "World Central Kitchen · Field kitchen Acapulco",
       "kind": "staging",
       "actor": "NGO",
-      "owner": "Readiness Pact",
+      "owner": "World Central Kitchen",
+      "role": "N4",
+      "lat": 16.853,
+      "lon": -99.888,
+      "municipality": "ACA",
+      "capacityPallets": 200,
+      "node": "ACA",
+      "real": false
+    },
+    {
+      "id": "STG-JRE",
+      "name": "Company staging · Tierra Colorada",
+      "kind": "staging",
+      "actor": "COMPANY",
+      "owner": "Private sector (shared)",
       "lat": 17.162,
       "lon": -99.528,
       "municipality": "JRE",
@@ -716,238 +729,6 @@
       "capacityPallets": 1000,
       "node": "ACA",
       "real": false
-    }
-  ],
-  "holdings": [
-    {
-      "siteId": "HD-ACA-1",
-      "commodity": "GEN",
-      "rangeLow": 200,
-      "rangeHigh": 260,
-      "confirmed": 230
-    },
-    {
-      "siteId": "HD-ACA-1",
-      "commodity": "NFI",
-      "rangeLow": 30,
-      "rangeHigh": 45,
-      "confirmed": 40
-    },
-    {
-      "siteId": "HD-ACA-1",
-      "commodity": "SAW",
-      "rangeLow": 40,
-      "rangeHigh": 80,
-      "confirmed": 60
-    },
-    {
-      "siteId": "HD-ACA-2",
-      "commodity": "GEN",
-      "rangeLow": 200,
-      "rangeHigh": 260,
-      "confirmed": 210
-    },
-    {
-      "siteId": "HD-ACA-2",
-      "commodity": "NFI",
-      "rangeLow": 25,
-      "rangeHigh": 40,
-      "confirmed": 30
-    },
-    {
-      "siteId": "HD-MEX-DC",
-      "commodity": "GEN",
-      "rangeLow": 500,
-      "rangeHigh": 700,
-      "confirmed": 600
-    },
-    {
-      "siteId": "HD-MEX-DC",
-      "commodity": "NFI",
-      "rangeLow": 150,
-      "rangeHigh": 250,
-      "confirmed": 200
-    },
-    {
-      "siteId": "WM-ACA",
-      "commodity": "FOD",
-      "rangeLow": 50,
-      "rangeHigh": 70,
-      "confirmed": 60
-    },
-    {
-      "siteId": "WM-ACA",
-      "commodity": "WAT",
-      "rangeLow": 30,
-      "rangeHigh": 50,
-      "confirmed": 40
-    },
-    {
-      "siteId": "WM-ACA",
-      "commodity": "HYG",
-      "rangeLow": 10,
-      "rangeHigh": 20,
-      "confirmed": 15
-    },
-    {
-      "siteId": "WM-MEX-DC",
-      "commodity": "FOD",
-      "rangeLow": 250,
-      "rangeHigh": 350,
-      "confirmed": 300
-    },
-    {
-      "siteId": "WM-MEX-DC",
-      "commodity": "HYG",
-      "rangeLow": 60,
-      "rangeHigh": 100,
-      "confirmed": 80
-    },
-    {
-      "siteId": "KOF-ACA",
-      "commodity": "WAT",
-      "rangeLow": 200,
-      "rangeHigh": 300,
-      "confirmed": 250
-    },
-    {
-      "siteId": "KOF-MEX-DC",
-      "commodity": "WAT",
-      "rangeLow": 300,
-      "rangeHigh": 500,
-      "confirmed": 400
-    }
-  ],
-  "pledges": [
-    {
-      "id": "P1",
-      "company": "P3",
-      "commodity": "WAT",
-      "qty": 120,
-      "fromSiteId": "KOF-MEX-DC",
-      "releaseColor": "GREEN",
-      "receiver": "N1",
-      "toSiteId": "CRM-CHI"
-    },
-    {
-      "id": "P2",
-      "company": "P3",
-      "commodity": "WAT",
-      "qty": 100,
-      "fromSiteId": "KOF-ACA",
-      "releaseColor": "YELLOW",
-      "receiver": "N1",
-      "toSiteId": "CRM-ACA"
-    },
-    {
-      "id": "P3",
-      "company": "P2",
-      "commodity": "FOD",
-      "qty": 30,
-      "fromSiteId": "WM-MEX-DC",
-      "releaseColor": "GREEN",
-      "receiver": "N1",
-      "toSiteId": "CRM-CHI"
-    },
-    {
-      "id": "P4",
-      "company": "P2",
-      "commodity": "FOD",
-      "qty": 10,
-      "fromSiteId": "WM-ACA",
-      "releaseColor": "YELLOW",
-      "receiver": "N2",
-      "toSiteId": "BAMX-ACA"
-    },
-    {
-      "id": "P5",
-      "company": "P2",
-      "commodity": "HYG",
-      "qty": 12,
-      "fromSiteId": "WM-MEX-DC",
-      "releaseColor": "GREEN",
-      "receiver": "N1",
-      "toSiteId": "CRM-CHI"
-    },
-    {
-      "id": "P6",
-      "company": "P1",
-      "commodity": "GEN",
-      "qty": 20,
-      "fromSiteId": "HD-MEX-DC",
-      "releaseColor": "GREEN",
-      "receiver": "N1",
-      "toSiteId": "CRM-CHI"
-    },
-    {
-      "id": "P7",
-      "company": "P1",
-      "commodity": "NFI",
-      "qty": 60,
-      "fromSiteId": "HD-MEX-DC",
-      "releaseColor": "GREEN",
-      "receiver": "N1",
-      "toSiteId": "CRM-CHI"
-    },
-    {
-      "id": "P8",
-      "company": "P1",
-      "commodity": "GEN",
-      "qty": 15,
-      "fromSiteId": "HD-ACA-1",
-      "releaseColor": "YELLOW",
-      "receiver": "N1",
-      "toSiteId": "CRM-ACA"
-    },
-    {
-      "id": "P9",
-      "company": "P1",
-      "commodity": "NFI",
-      "qty": 30,
-      "fromSiteId": "HD-ACA-1",
-      "releaseColor": "YELLOW",
-      "receiver": "N3",
-      "toSiteId": "CAR-ACA"
-    },
-    {
-      "id": "P10",
-      "company": "L1",
-      "commodity": "TRUCK",
-      "qty": 10,
-      "fromSiteId": "CAR-MEX",
-      "releaseColor": "BLUE",
-      "receiver": "N1",
-      "toSiteId": "CAR-MEX"
-    },
-    {
-      "id": "P11",
-      "company": "P1",
-      "commodity": "SAW",
-      "qty": 60,
-      "fromSiteId": "HD-ACA-1",
-      "releaseColor": "AFTER",
-      "receiver": "N1",
-      "toSiteId": "CRM-ACA"
-    },
-    {
-      "id": "P13",
-      "company": "P2",
-      "commodity": "FOD",
-      "qty": 30,
-      "fromSiteId": "WM-MEX-DC",
-      "releaseColor": "AFTER",
-      "receiver": "N1",
-      "toSiteId": "CRM-CHI"
-    },
-    {
-      "id": "P14",
-      "company": "P3",
-      "commodity": "WAT",
-      "qty": 80,
-      "fromSiteId": "KOF-MEX-DC",
-      "releaseColor": "AFTER",
-      "receiver": "N1",
-      "toSiteId": "CRM-CHI"
     }
   ],
   "conversions": {
@@ -984,14 +765,14 @@
       "capGT600": 2
     },
     "occupancyFactor": {
-      "cat1": 0.40,
-      "cat3plus": 0.90,
+      "cat1": 0.4,
+      "cat3plus": 0.9,
       "vulnSwing": 0.1
     },
     "losses": {
       "inZoneCompany": 0.5,
       "inZoneNgo": 0.25,
-      "inZoneNgoSecured": 0.0
+      "inZoneNgoSecured": 0
     }
   },
   "injects": [
@@ -999,8 +780,8 @@
       "id": "INJ1",
       "round": 1,
       "atH": -58,
-      "title": "Rapid intensification",
-      "text": "Now Category 4; landfall moved up 12 hours.",
+      "title": "SMN forecast update: Category 4, landfall 12 hours earlier",
+      "text": "Rapid intensification overnight. Delta-26 is now Category 4; expected landfall moved up 12 hours.",
       "effects": [
         {
           "type": "forecast",
@@ -1013,8 +794,8 @@
       "id": "INJ2",
       "round": 2,
       "atH": -38,
-      "title": "Highway 95D blocked; shelters overflow",
-      "text": "Landslide blocks 95D (Chilpancingo–Tierra Colorada); shelters in Ciudad Renacimiento and Coyuca de Benítez report double the expected evacuees.",
+      "title": "EOC alert: Highway 95D closed by a landslide; two shelters over capacity",
+      "text": "A landslide has closed Highway 95D (Chilpancingo–Tierra Colorada). Shelters in Ciudad Renacimiento and Coyuca de Benítez report double the expected evacuees.",
       "effects": [
         {
           "type": "road",
@@ -1035,13 +816,15 @@
       "id": "INJ3",
       "round": 3,
       "atH": -18,
-      "title": "US Gulf storm pulls Home Depot stock; water price spike",
-      "text": "Capacity clause: a US storm recalls uncommitted Home Depot inventory; water prices spike in Acapulco.",
+      "title": "Cáritas reports new evacuees at La Sabana; water prices rising in Acapulco.",
+      "text": "About 300 more people reached the La Sabana shelter after the forecast shift. Cáritas Acapulco has submitted a water need to the EOC. PROFECO reports water price increases in Acapulco.",
       "effects": [
         {
-          "type": "recall",
-          "role": "P1",
-          "fraction": 0.4
+          "type": "ngo_need",
+          "from": "N3",
+          "shelterId": "ACA-02",
+          "commodity": "WAT",
+          "people": 300
         },
         {
           "type": "price_flag",
@@ -1054,8 +837,8 @@
       "id": "INJ4",
       "round": 4,
       "atH": 2,
-      "title": "Cell network down; SEDENA routing order",
-      "text": "Cell network down for 6 hours (platform freeze); SEDENA orders all aid routed through the army.",
+      "title": "Cell network down along the Guerrero coast; SEDENA order on aid routing",
+      "text": "Cell service is down for about 6 hours; updates from the area will post when it returns. SEDENA has ordered that all aid be routed through the army.",
       "effects": [
         {
           "type": "freeze",
@@ -1094,13 +877,13 @@
     },
     {
       "id": "N1",
-      "name": "Cruz Roja Mexicana (Lead Receiver)",
+      "name": "Cruz Roja Mexicana",
       "actor": "NGO",
       "table": "NGO"
     },
     {
       "id": "N2",
-      "name": "Red BAMX Food Bank",
+      "name": "Red BAMX",
       "actor": "NGO",
       "table": "NGO"
     },
@@ -1136,7 +919,7 @@
     },
     {
       "id": "P4",
-      "name": "CENACED (Convener)",
+      "name": "CENACED",
       "actor": "COMPANY",
       "table": "Private"
     },
