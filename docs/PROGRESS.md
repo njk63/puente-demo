@@ -11,9 +11,10 @@ One milestone per session. Update this file before ending every session (see CLA
 | M3 | Action engine + presenter + Review | ✅ Done |
 | M4 | Team-run Control | ✅ Done |
 
-**ALL M1–M4 + Review R3–R62 + DESIGN restyle + Puente merge DONE. Now on the coordination-platform revision
-(docs/REVISION.md, Dec 3), items V0–V5 complete** — see the section below. **Never push to main during the
-workshop** (Render free disk resets on redeploy, so restart-resume only covers a local crash/restart).
+**ALL M1–M4 + Review R3–R62 + DESIGN restyle + Puente merge DONE. Coordination-platform revision
+(docs/REVISION.md, Dec 3): items V0–V8 complete; V9–V11 (cards/wording/map polish) remain** — see below.
+**Never push to main during the workshop** (Render free disk resets on redeploy, so restart-resume only
+covers a local crash/restart).
 
 ## Revision (docs/REVISION.md, Dec 3, 2026) — remote now `puente-demo`
 
@@ -34,6 +35,24 @@ claiming NGO; NGOs run the last mile; government authorizes but never takes cust
 - **V4** four zones (one NGO each) in schema + JSON + snapshot.
 - **V5** score 4 = "needs claimed and filled" = filled÷posted; bots rewritten (policy|coordinated); timeline
   Frame + CSV (`metric,puente,today`) + reference-run updated.
+- **Bug fix** (post-V5) `shelterRequirement()` = max(computed need, sum of live needs not awaiting EOC); used
+  in the duplicate check + bot last mile so delivering INJ3's extra NGO need isn't a duplicate (+1 engine test).
+
+**V6–V8 done (web; one commit each, pushed).** Web now builds (`npm run build`) and typechecks clean.
+- **V6** Control: Needs panel (posted/claimed/filled + table with act-as-G1 Validate/Recommend), EOC board with
+  Needs-unclaimed/Awaiting-review columns, scores "Puente vs today", RoleConsole rebuilt on actionItems + needs
+  actions. Shared infra pulled forward (QUESTIONS RV6): format.ts/verification.ts speak needs events + the
+  AI-estimate/Validated badge vocabulary; STAGE_META advisory text; GameSnap exposes needs/zones.
+- **V7** Role pages: data.ts (actionItems/kpis/roleTable/nextHours) and the Needs module table (claim/fill/
+  deliver/validate/submit/bulk/relay), Logistics (company goods only via Fill; NGO last mile; no receipts),
+  Requests (no funds/reallocation), Permits + Forecast wording; `map/zones.ts` buffered-hull zone outlines on
+  the Home mini-map; module renamed "Needs".
+- **V8** Projector live counts (needs filled/open, % delivered — no rounds/scores/today), alert banner, zone
+  outlines + tag line; Scenario Map zone outlines; ActionBar needs metrics. format.ts/verification.ts were
+  done in V6.
+
+**Remaining**: V9 (role cards + entity blurbs), V10 (wording/badges/`/about`/Spanish — the "Illustrative" badge
+still shows on player routes), V11 (map clustering/satellite/outlines), V12 re-shoot `docs/checkpoints/final/`.
 
 **New reference numbers** (`npm run reference-run`, coordinated bots; replaces 83% / 0 / pledges 100% / H-68):
 - Shelter needs met before landfall: **100%** (Today 0%)
@@ -44,11 +63,13 @@ claiming NGO; NGOs run the last mile; government authorizes but never takes cust
   changes nothing (QUESTIONS RV2). With no capacity scarcity in the new model, coordinated bots reach 100% —
   flagged for review (the old 83% was an artificial top-up cap that no longer exists).
 
-**Tests**: 71/71 Vitest pass — engine.test.ts rewritten to the needs model (36 tests, incl. the V12 engine
-checks: AI posts at H-76 with confidence; first-claim-wins; 6 h lapse; 4 h NGO-need fail-safe; fill reaches
-only the claimant's site; rerouted-to-SED-CC doesn't fill; score 4 = filled÷posted; INJ3 awaits the EOC);
-scenario.test.ts updated for zones/no-pledges. Remaining V12 (verify-*.mjs live-server checks, screenshots)
-wait on the web items. shared/server/scripts typecheck clean; web does not yet.
+**Tests (all green)**: `npm run build` ✓; 69/69 Vitest (engine.test.ts 37 incl. V12 engine checks — AI posts at
+H-76 with confidence, first-claim-wins, 6 h lapse, 4 h NGO-need fail-safe, fill reaches only the claimant's
+site, rerouted-to-SED-CC doesn't fill, score 4 = filled÷posted, INJ3 awaits the EOC, duplicate-safe delivery;
+scenario.test.ts for zones/no-pledges; role-data.test.ts rewritten for the needs model). All 9
+`scripts/verify-*.mjs` pass against a live server (join, lang, control, action, map, reconnect, storms, roles,
+m4 — roles/m4/lang updated off pledges/offers/receipts/the module rename). shared/server/scripts/web all
+typecheck clean. V12 screenshots (`docs/checkpoints/final/`) still to re-shoot after V9–V11.
 
 ## Merge to Puente (docs/MERGE-PLAN.md) — autopilot
 
@@ -116,37 +137,16 @@ polish. **Much of this touched pledges/offers/receipts/recall — superseded by 
 `/api/health` holds it awake); **never push to `main` during a live session** (a push redeploys/resets);
 backup with no network is `npm start` on the Control laptop.
 
-## M4 — Team-run Control (2026-12-01) — condensed
+## M1–M4 (2026-12-01) — condensed; see git fe853f7 / 3b5ac9c / M3 / M4 commits
 
-- **Server-authoritative live game** (`server/src/game-room.ts` + Socket.IO): shared `GameState`; real-time
-  clock, 4 injects, freeze/reset, bots-fill-seats; every action → engine → persisted `runs/<id>.jsonl`
-  (PIN-gated). Surfaces `/control`, `/projector` (§10.1), `/log`, `/cards`. Headless-verified.
-
-## M3 — Action engine (2026-12-01) — condensed
-
-- **M3a–d** `scenario-delta26.json` (§5–6) + zod loader; deterministic engine `shared/src/game/` (seeded RNG,
-  event queue): clock/colors, Dijkstra routing, §6.5 needs, §9.1 impact, pledge auto-fire, last-mile, landfall
-  losses/stranding, §8.6 metrics, §8.7 today-baseline, §8.1 rules; policy + pact-ideal bots; headless runner.
-  **Acceptance 1–4, 6 pass.** **M3e** web Action mode: `timeline.ts` playback; Explore/Action/Review switch;
-  map overlays (impact, coverage, shipments, storm+track); bottom bar (scrub, §9.2 needs AI-draft→EOC-approved,
-  score strip, injects). Headless-verified. (Q4/Q5 logged; Q4 → null+n/a.)
-
-## M2 — Explore map ✅ (2026-12-01) — condensed; see git 3b5ac9c
-
-- **Server** (Express + better-sqlite3, no runtime net): web app + `/geo` static + read API + PIN-gated
-  versioned `POST /api/admin/site`; SPA fallback. **Web** (Vite + React 18 + MapLibre + Zustand, plain CSS):
-  full-screen map, OpenFreeMap + 6 s offline fallback; owner-grouped layer rail w/ tier locks; clustering;
-  site/country panels; cross-border summary (+CSV); color-areas-by; tier switch; URL state; `/about`+`/admin`.
-  Deploy `render.yaml` (committed DB+geo → no fetch at deploy). **M2 fixes (R1/R2)**: symbol-layer fonts +
-  bundled glyph PBFs (online AND network-blocked); partial-area pop [Q2]; track buffer [Q1]; airports/ports
-  scoped to 14 pact countries; Pact tier-gated; MEX store brand query. Headless-verified.
-
-## M1 (regional baseline) + gap fixes ✅ — condensed; see git fe853f7 / 091f6e3 / debb145
-
-- **Baseline**: npm-workspace monorepo; timeboxed source-tagged fetch scripts (Natural Earth, geoBoundaries
-  ADM2, HURDAT2, OSM Overpass, DataMéxico, INFORM) with §6.0 fallbacks; `optimize-geo` (≤15 MB); `build-baseline`
-  writes `data/onelist.db` v1 (sites=6709, sources=17), degrades with zero fetch; 5 tracks; NE country pop (REAL).
-  Gap fixes: OSM hospitals/stores (MEX stores blocked by Overpass 502), brand normalization, 30 Guerrero sites,
-  Red Cross HQs, airports/ports scoped to 14 pact countries. Fell back (labeled): admin-2 pop n/a; INFORM →
-  illustrative vulnerability. **Rebuild**: `npm install && npm run fetch:all && npx tsx scripts/optimize-geo.ts
-  && npm run build:baseline` (network only at build time); re-run `fetch-osm` when Overpass recovers.
+- **M1 baseline**: npm-workspace monorepo; timeboxed source-tagged fetch scripts (Natural Earth, geoBoundaries,
+  HURDAT2, OSM, DataMéxico, INFORM) with fallbacks; `build-baseline` → `data/onelist.db` (sites 6709). Rebuild:
+  `npm install && npm run fetch:all && npx tsx scripts/optimize-geo.ts && npm run build:baseline`.
+- **M2 Explore map**: Express + better-sqlite3 server (no runtime net) + Vite/React/MapLibre web — full-screen
+  map, OpenFreeMap + offline fallback, owner-grouped layers, clustering, country/summary panels, URL state,
+  `/about`+`/admin`; Render deploy (committed DB+geo).
+- **M3 Action engine**: `scenario-delta26.json` + zod loader; deterministic engine (seeded RNG, event queue);
+  web Action/Review playback via `timeline.ts`. (Now superseded by the Dec 3 revision above.)
+- **M4 Control**: server-authoritative live game (`server/src/game-room.ts` + Socket.IO); real-time clock, 4
+  injects, freeze/reset, bots; every action → engine → persisted `runs/<id>.jsonl`; `/control`, `/projector`,
+  `/log`, `/cards`.
