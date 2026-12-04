@@ -23,7 +23,7 @@ const A = (government: Access, company: Access, retail_association: Access, ngo:
 export const MODULES: ModuleDef[] = [
   { id: "home",      name: "Home",                  short: "Home",     group: "situation",    access: A("act", "act", "act", "act") },
   { id: "forecast",  name: "Forecast & Alerts",     short: "Forecast", group: "situation",    access: A("act", "view", "view", "view") },
-  { id: "needs",     name: "Needs & Commitments",   short: "Needs",    group: "coordination", access: A("act", "act", "act", "act") },
+  { id: "needs",     name: "Needs",                 short: "Needs",    group: "coordination", access: A("act", "act", "act", "act") },
   { id: "logistics", name: "Logistics & Delivery",  short: "Logistics",group: "coordination", access: A("view", "act", "view", "act") },
   { id: "permits",   name: "Permits & Access",      short: "Permits",  group: "coordination", access: A("act", "act", "view", "act") },
   { id: "requests",  name: "Requests & Bulletins",  short: "Requests", group: "operations",   access: A("act", "act", "act", "act") },

@@ -8,6 +8,7 @@ import { restyleBasemap } from "../map/basemap";
 import { ROLE_ACCENT } from "./RoleShell";
 import { groupOf } from "@one-list/shared";
 import { useGame } from "../game/gameStore";
+import { zoneFeatures } from "../map/zones";
 
 const OPENFREEMAP = "https://tiles.openfreemap.org/styles/positron";
 const empty = { type: "FeatureCollection", features: [] } as any;
@@ -33,7 +34,10 @@ export function RoleMiniMap({ seat }: { seat: string }) {
     m.on("load", () => {
       clearTimeout(fallback);
       try { restyleBasemap(m); } catch { /* */ }
-      for (const id of ["others", "shelters-ring", "shelters", "mine"]) m.addSource(id, { type: "geojson", data: empty });
+      for (const id of ["zone-fill", "others", "shelters-ring", "shelters", "mine", "zone-label"]) m.addSource(id, { type: "geojson", data: empty });
+      // the player's zone (or all zones) outlined in thin dashed ink, labeled
+      m.addLayer({ id: "zone-outline", type: "line", source: "zone-fill", paint: { "line-color": "#111827", "line-width": 1, "line-dasharray": [2, 2], "line-opacity": 0.55 } });
+      m.addLayer({ id: "zone-label", type: "symbol", source: "zone-label", layout: { "text-field": ["get", "label"], "text-size": 10, "text-font": ["Noto Sans Regular"], "text-offset": [0, 0] }, paint: { "text-color": "#111827", "text-halo-color": "#fff", "text-halo-width": 1.2 } });
       m.addLayer({ id: "others", type: "circle", source: "others", paint: { "circle-radius": 3.5, "circle-color": "#9AA3AE", "circle-opacity": 0.5 } });
       m.addLayer({ id: "shelters-ring", type: "circle", source: "shelters-ring", paint: { "circle-radius": 8, "circle-color": "rgba(255,255,255,0)", "circle-stroke-color": "#111827", "circle-stroke-width": 1.6 } });
       m.addLayer({ id: "shelters", type: "circle", source: "shelters", paint: {
@@ -51,6 +55,11 @@ export function RoleMiniMap({ seat }: { seat: string }) {
     const S = (id: string, d: any) => (m.getSource(id) as GeoJSONSource)?.setData(d);
     const sites = snap.sites ?? [];
     const pt = (s: any) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [s.lon, s.lat] } });
+    // outline the player's zone (NGO) or all zones (others), labeled
+    const myZone = (snap.zones ?? []).find((z: any) => z.ngo === seat);
+    const zf = zoneFeatures(snap, myZone ? myZone.id : null);
+    S("zone-fill", zf.polys);
+    S("zone-label", zf.labels);
     S("mine", fc(sites.filter((s: any) => s.role === seat && s.lat).map(pt)));
     S("others", fc(sites.filter((s: any) => s.role !== seat && s.lat && s.kind !== "shelter").map(pt)));
     const shelters = (snap.frame?.shelters ?? []).filter((s: any) => s.lat);
