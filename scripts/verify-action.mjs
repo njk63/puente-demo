@@ -1,8 +1,9 @@
 import { chromium } from "playwright";
+const URL = process.env.URL || "http://localhost:8080";
 const b = await chromium.launch();
 const p = await b.newContext().then(c=>c.newPage());
 p.on("console", m => m.type()==="error" && console.log("  err:", m.text()));
-await p.goto("http://localhost:8080/", { waitUntil: "domcontentloaded" });
+await p.goto(`${URL}/`, { waitUntil: "domcontentloaded" });
 await p.waitForFunction(() => window.__mapReady === true, { timeout: 25000 });
 // click Scenario (the mode formerly labelled "Action"; internal id unchanged)
 await p.getByRole("button", { name: "Scenario", exact: true }).click();

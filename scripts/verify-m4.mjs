@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+const URL = process.env.URL || "http://localhost:8080";
 const PIN = process.env.CONTROL_PIN || "0000"; // match the running server
 const b = await chromium.launch();
 const ctx = await b.newContext();
@@ -7,7 +8,7 @@ let pass = true;
 const p = await ctx.newPage();
 p.on("dialog", (d) => d.accept());
 p.on("console", m => m.type()==="error" && console.log("  ctrl err:", m.text()));
-await p.goto("http://localhost:8080/control", { waitUntil: "domcontentloaded" });
+await p.goto(`${URL}/control`, { waitUntil: "domcontentloaded" });
 await p.waitForSelector("text=Control");
 await p.getByRole("textbox").first().fill(PIN);
 // fresh run for a deterministic check
@@ -15,19 +16,19 @@ await p.getByRole("button", { name: /Start a new run/ }).click();
 await p.waitForTimeout(600);
 
 // act-as-role from the UI: validate the AI estimate as G1 → the ledger grows
-const before = (await fetch("http://localhost:8080/api/game").then(x=>x.json())).logLen;
+const before = (await fetch(`${URL}/api/game`).then(x=>x.json())).logLen;
 await p.locator(`.role-tab[data-role="G1"]`).click();
 await p.waitForTimeout(150);
 await p.getByRole("button", { name: /Validate the AI estimate/ }).first().click();
 await p.waitForTimeout(300);
-const gAct = await fetch("http://localhost:8080/api/game").then(x=>x.json());
+const gAct = await fetch(`${URL}/api/game`).then(x=>x.json());
 console.log("after act-as validate logLen", gAct.logLen, "(was", before+")", "needsApproved", gAct.frame.needsApproved);
 pass = pass && gAct.logLen > before && gAct.frame.needsApproved === true;
 
 // run the 4 rounds to the end
 for (let i=0;i<6;i++){ await p.getByRole("button", { name: /Next round/ }).click(); await p.waitForTimeout(150); }
 await p.waitForTimeout(400);
-const g = await fetch("http://localhost:8080/api/game").then(x=>x.json());
+const g = await fetch(`${URL}/api/game`).then(x=>x.json());
 console.log("control→ color", g.frame.color, "injects", g.injectsFired.length, "logLen", g.logLen, "before", Math.round(g.scores.shelterNeedsMetBeforeLandfall*100)+"%", "needsFilled", g.scores.needsFilled);
 pass = pass && g.frame.color==="AFTER" && g.injectsFired.length===4 && g.logLen>50;
 
@@ -57,7 +58,7 @@ pass = pass && eocOk;
 // /projector (live counts + map + legend + issue flags)
 const pr = await ctx.newPage();
 pr.on("console", m => m.type()==="error" && console.log("  proj err:", m.text()));
-await pr.goto("http://localhost:8080/projector", { waitUntil: "domcontentloaded" });
+await pr.goto(`${URL}/projector`, { waitUntil: "domcontentloaded" });
 await pr.waitForSelector(".proj-scores .score .v", { timeout: 8000 });
 const metrics = await pr.locator(".proj-scores .score .v").count();
 await pr.waitForFunction(() => window.__projmapReady === true, { timeout: 12000 }).catch(()=>{});
@@ -70,14 +71,14 @@ pass = pass && metrics>=3 && mapReady && canvas>=1 && legend===4;
 
 // /cards
 const cp = await ctx.newPage();
-await cp.goto("http://localhost:8080/cards", { waitUntil: "domcontentloaded" });
+await cp.goto(`${URL}/cards`, { waitUntil: "domcontentloaded" });
 const cards = await cp.locator(".role-card").count();
 console.log("cards:", cards);
 pass = pass && cards===14;
 
 // /log: verification column uses only the needs-model badge vocabulary
 const lp = await ctx.newPage();
-await lp.goto("http://localhost:8080/log", { waitUntil: "domcontentloaded" });
+await lp.goto(`${URL}/log`, { waitUntil: "domcontentloaded" });
 await lp.waitForSelector("table tbody tr", { timeout: 8000 });
 const rows = await lp.locator("table tbody tr").count();
 const VOCAB = ["Estimated","Confirmed","Disputed","AI estimate","Validated","Reported"];
