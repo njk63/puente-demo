@@ -398,8 +398,21 @@ function arrive(st: GameState, shipmentId: string) {
   const byH0 = sh.etaT <= st.landfallGameT;
   if (sh.toKind === "shelter") {
     deliver(st, sh.toSiteId, sh.commodity, sh.qty, byH0);
-    // last-mile completion: the need is delivered to the shelter
-    if (sh.needId) { const nd = needById(st, sh.needId); if (nd && nd.deliveredT == null) { nd.deliveredT = st.t; emit(st, "ENGINE", "NEED_DELIVERED", { needId: nd.id }); } }
+    // Last-mile completion: any arrival at the shelter closes out that shelter's
+    // filled, not-yet-delivered needs for the same item — oldest first, up to the
+    // arrived quantity. A bot's bulk last mile (one truck covering several needs,
+    // no needId on the shipment) marks all the needs it satisfies, so no delivered
+    // need keeps showing "Deliver to shelter."
+    let remaining = sh.qty;
+    const cands = st.needs
+      .filter((n) => n.shelterId === sh.toSiteId && n.commodity === sh.commodity && n.status === "filled" && n.deliveredT == null)
+      .sort((a, b) => a.postedT - b.postedT || a.id.localeCompare(b.id, undefined, { numeric: true }));
+    for (const nd of cands) {
+      if (remaining <= 0) break;
+      nd.deliveredT = st.t;
+      emit(st, "ENGINE", "NEED_DELIVERED", { needId: nd.id });
+      remaining -= nd.qty;
+    }
   } else {
     addStock(st, sh.toSiteId, sh.commodity, sh.qty);
     // fill completion: only arrival at the claiming NGO's own site fills a need

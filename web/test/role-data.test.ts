@@ -37,7 +37,7 @@ const snap = {
     { id: "ND1", shelterId: "ACA-01", zoneId: "Z-ACA1", commodity: "WAT", qty: 10, people: 300, source: "AI", review: "ai_estimate", status: "open", confidence: "High", postedT: 0 },
     { id: "ND2", shelterId: "ACA-02", zoneId: "Z-ACA1", commodity: "FOD", qty: 5, people: 200, source: "N3", review: "awaiting_eoc", status: "awaiting_eoc", confidence: "Reported", postedT: 50 },
     { id: "ND3", shelterId: "COY-01", zoneId: "Z-CGR", commodity: "WAT", qty: 8, people: 100, source: "AI", review: "validated", status: "claimed", claimedBy: "N1", claimedT: 40, lastUpdateT: 40, confidence: "High", postedT: 0 },
-    { id: "ND4", shelterId: "COY-02", zoneId: "Z-CGR", commodity: "GEN", qty: 2, people: 600, source: "AI", review: "validated", status: "filled", claimedBy: "N1", offeredBy: "P1", toSiteId: "CRM-ACA", filledT: 50, confidence: "High", postedT: 0 },
+    { id: "ND4", shelterId: "COY-02", zoneId: "Z-CGR", commodity: "GEN", qty: 2, people: 600, source: "AI", review: "validated", status: "filled", claimedBy: "N1", offeredBy: "P1", toSiteId: "CRM-ACA", filledT: 50, atSite: true, confidence: "High", postedT: 0 },
     { id: "ND5", shelterId: "ACA-04", zoneId: "Z-ACA2", commodity: "HYG", qty: 3, people: 100, source: "AI", review: "validated", status: "open", recommendedTo: "N2", confidence: "High", postedT: 0 },
   ],
   requests: [{ id: "R1", type: "waiver", from: "P1", to: "G4", text: "early waiver", status: "open", defaultIfUnanswered: "granted", deadlineT: 60 }],

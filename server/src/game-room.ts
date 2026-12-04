@@ -177,7 +177,14 @@ export class GameRoom {
       today: todayBaseline(this.scn),
       log: this.st.log.slice(-200),
       logLen: this.st.log.length,
-      needs: this.st.needs,
+      // `atSite`: the claiming NGO's site is actually holding goods of this item, so
+      // the last mile can run now. Goods still in transit (dispatched, not arrived)
+      // leave the need filled but with nothing on hand — no "Deliver to shelter" then.
+      needs: this.st.needs.map((n) => ({
+        ...n,
+        atSite: n.status === "filled" && n.deliveredT == null && n.toSiteId != null
+          && (this.st.stock[n.toSiteId]?.[n.commodity] ?? 0) > 0,
+      })),
       zones: this.st.scn.zones ?? [],
       issues: this.st.issues,
       requests: this.st.requests,

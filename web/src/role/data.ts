@@ -115,8 +115,9 @@ export function actionItems(snap: any, seat: string): ActionItem[] {
       out.push({ id: `upd-${n.id}`, module: "needs", title: `${needNoShort(n.id)} ${COMMODITY[n.commodity] ?? n.commodity} at ${siteName(snap, n.shelterId)}`,
         source: "entity", deadline: `Reopens at ${atH(n.lastUpdateT + CLAIM_LAPSE_H)} unless updated`,
         actions: [{ label: "Update", type: "UPDATE_CLAIM", payload: { needId: n.id }, variant: "primary" }] });
-    // Filled needs at your site — do the last mile.
-    for (const n of needs.filter((x: any) => x.claimedBy === seat && x.status === "filled" && x.deliveredT == null))
+    // Filled needs whose goods are actually on hand at your site — do the last mile.
+    // (A need whose goods are still in transit has nothing to deliver yet: atSite.)
+    for (const n of needs.filter((x: any) => x.claimedBy === seat && x.status === "filled" && x.deliveredT == null && x.atSite))
       out.push({ id: `del-${n.id}`, module: "needs", title: `Deliver ${needNoShort(n.id)} ${COMMODITY[n.commodity] ?? n.commodity} to ${siteName(snap, n.shelterId)}`,
         source: "entity", actions: [{ label: "Deliver to shelter", type: "DELIVER_NEED", payload: { needId: n.id }, variant: "primary" }] });
     // One grouped row for open needs in your zone.

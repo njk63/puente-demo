@@ -101,7 +101,7 @@ function NeedsActions({ snap, role, actor, run, ctx }: { snap: any; role: string
     const myZone = (snap.zones ?? []).find((z: any) => z.ngo === role)?.id;
     const open = needs.filter((n: any) => n.status === "open").sort((a: any, b: any) => (a.zoneId === myZone ? -1 : 0) - (b.zoneId === myZone ? -1 : 0));
     rows = open.slice(0, 6).map((n: any) => ({ n, actions: [{ label: "Claim", type: "CLAIM_NEED", payload: { needId: n.id } }] }));
-    const deliverable = needs.filter((n: any) => n.claimedBy === role && n.status === "filled" && n.deliveredT == null);
+    const deliverable = needs.filter((n: any) => n.claimedBy === role && n.status === "filled" && n.deliveredT == null && n.atSite);
     rows.push(...deliverable.slice(0, 4).map((n: any) => ({ n, actions: [{ label: "Deliver to shelter", type: "DELIVER_NEED", payload: { needId: n.id } }, { label: "Update", type: "UPDATE_CLAIM", payload: { needId: n.id } }] })));
   } else if (COMPANY_ITEMS[role]) {
     const fillable = needs.filter((n: any) => !n.offeredBy && (n.status === "open" || n.status === "claimed") && COMPANY_ITEMS[role].includes(n.commodity));

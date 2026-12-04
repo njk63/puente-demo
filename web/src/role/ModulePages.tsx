@@ -100,7 +100,7 @@ function NeedsBody({ seat, snap, group }: any) {
       } else if (n.claimedBy === seat && n.status === "claimed") {
         a.push(<button key="u" className="btn ghost xs" title={n.lastUpdateT != null ? `Reopens at ${atH(n.lastUpdateT + CLAIM_LAPSE_H)} unless updated` : ""} onClick={() => fire("UPDATE_CLAIM", { needId: n.id }, "Update")}>Update</button>);
         a.push(<button key="r" className="btn ghost xs" onClick={() => fire("RELEASE_CLAIM", { needId: n.id }, "Release")}>Release</button>);
-      } else if (n.claimedBy === seat && n.status === "filled" && n.deliveredT == null) {
+      } else if (n.claimedBy === seat && n.status === "filled" && n.deliveredT == null && n.atSite) {
         a.push(<button key="dl" className="btn xs" onClick={() => fire("DELIVER_NEED", { needId: n.id }, "Deliver")}>Deliver to shelter</button>);
       }
       if (n.status !== "filled") a.push(<button key="am" className="btn ghost xs" onClick={() => amend(n)}>Amend</button>);

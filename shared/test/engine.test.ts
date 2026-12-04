@@ -6,7 +6,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadScenario } from "../src/scenario.js";
 import { initGame, advanceTo, fireInject, applyAction, shipmentVerification, shipmentStatusWords, serializeState, deserializeState, type GameState, type Shipment } from "../src/game/engine.js";
-import { runHeadlessGame } from "../src/game/runner.js";
+import { runHeadlessGame, endGameT } from "../src/game/runner.js";
+import { botTick } from "../src/game/bots.js";
 import { todayBaseline } from "../src/game/scoring.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -253,6 +254,35 @@ describe("test N7 · score 4 = needs filled ÷ needs posted", () => {
     const { scores } = runHeadlessGame(scn, "coordinated");
     expect(scores.needsPosted).toBeGreaterThan(0);
     expect(scores.needsFilled).toBeCloseTo(scores.needsFilledCount / scores.needsPosted, 10);
+  });
+});
+
+describe("test N8 · a shelter arrival closes out its filled last-mile needs", () => {
+  it("after a bot-run game reaches Orange, no filled need whose goods reached the shelter still shows 'Deliver to shelter'", () => {
+    const st = initGame(scn);
+    const end = endGameT(scn);
+    for (let t = Math.ceil(st.t); t <= end; t++) {
+      advanceTo(st, t);
+      botTick(st, "coordinated");
+      if (st.color === "ORANGE") break;
+    }
+    advanceTo(st, st.t + 12); // let the last-mile shipments arrive
+
+    // Part 1: arrivals at a shelter mark its filled needs delivered (the bot last
+    // mile ships in bulk with no needId, so this is the only path that closes them).
+    expect(st.needs.some((n) => n.deliveredT != null)).toBe(true);
+
+    // Part 2: a need "shows Deliver to shelter" only when goods are on hand (atSite).
+    // Every such need is genuinely deliverable — nothing left showing the button once
+    // its goods have reached the shelter. (Before the fix, needs whose goods had
+    // already shipped out still showed it and DELIVER_NEED would reject.)
+    const shows = st.needs.filter((n) =>
+      n.status === "filled" && n.deliveredT == null && n.toSiteId != null &&
+      (st.stock[n.toSiteId]?.[n.commodity] ?? 0) > 0);
+    for (const n of shows) {
+      const r = applyAction(st, { type: "DELIVER_NEED", actor: n.claimedBy!, payload: { needId: n.id } });
+      expect(r.ok, `DELIVER_NEED on ${n.id} should succeed when it shows "Deliver to shelter"`).toBe(true);
+    }
   });
 });
 
