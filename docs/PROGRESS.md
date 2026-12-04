@@ -17,6 +17,21 @@ ruled out of scope Dec 4 — REVISION §D updated; V11 is the light map only). P
 **Never push to main during the workshop** (Render free disk resets on redeploy, so restart-resume only
 covers a local crash/restart).
 
+## Dec 4 (session) — Needs list: newest-first, uncapped, forms above the table
+
+- **Newest-first ordering** (`sortNeedsNewest` in `web/src/needs.ts`, shared by the role Needs module and
+  Control's Needs panel): sort by `postedT` desc, ties broken by need number (`ND12` → 12) desc, so a
+  just-posted need always lands on the first row. Returns a copy; originals untouched.
+- **Row cap removed**: role pages dropped `slice(0, 80)` and Control's panel dropped `slice(0, 40)` — every
+  need is now listed. Existing filters (NGO "Your zone", company "Your items") still apply before the sort.
+- **Forms moved above the table** on every role's Needs page (`ModulePages.tsx`): "Submit a need" /
+  "Post an EOC need" / "Relay to local NGOs" / "Relay to companies" now render above the needs section; the
+  bulk-action buttons ("Claim all…", "Fill all…", "Validate the AI estimate") already sat above the table.
+- **Test** (`web/test/needs-sort.test.ts`): on the real engine, with 111+ needs posted, a need G1 just posts
+  and a need an NGO just submits each come out as row 1 of their table (the NGO's within its zone-filtered
+  view); plus a unit check of the postedT-then-number ordering. `npm run build` clean; all 87 Vitest pass;
+  all 11 `scripts/verify-*.mjs` pass against :8090.
+
 ## Dec 4 (session) — projector shrink · per-stage capacity · role-page seat/self-link fixes · sweep
 
 - **Projector overlays scaled** (`Projector.tsx` + `.proj*`): every floating overlay zooms by `--pz`
