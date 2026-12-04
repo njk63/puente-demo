@@ -11,11 +11,44 @@ One milestone per session. Update this file before ending every session (see CLA
 | M3 | Action engine + presenter + Review | ✅ Done |
 | M4 | Team-run Control | ✅ Done |
 
-**ALL M1–M4 + Review R3–R62 + DESIGN restyle + Puente merge (steps 0–6) DONE.** 79/79 Vitest; 9 Playwright/
-socket checks (join/reconnect/storms/map/control/roles/lang/action/m4). Reference run: 83% vs 0%, stranded 0,
-pledges 100%, recalled 0. **Pending**: re-run `npm run fetch:homedepot && npm run build:baseline` for Home
-Depot Mexico stores (R24). **R62 caveat**: restart-resume covers a local crash/restart; on Render free the
-disk resets on redeploy, so **never push to main during the workshop**.
+**ALL M1–M4 + Review R3–R62 + DESIGN restyle + Puente merge DONE. Now on the coordination-platform revision
+(docs/REVISION.md, Dec 3), items V0–V5 complete** — see the section below. **Never push to main during the
+workshop** (Render free disk resets on redeploy, so restart-resume only covers a local crash/restart).
+
+## Revision (docs/REVISION.md, Dec 3, 2026) — remote now `puente-demo`
+
+REVISION.md supersedes `docs/spec/*` and the CLAUDE.md Platform Rules. The demo is no longer a "readiness
+pact": it is a coordination platform under a non-binding MOU. The AI posts a needs estimate; the EOC/NGOs
+validate and amend; NGOs claim needs (first come, first served); companies fill them and deliver to the
+claiming NGO; NGOs run the last mile; government authorizes but never takes custody.
+
+**V0–V5 done (one commit each, pushed to origin=puente-demo).** Engine/data/server/scripts only; **web
+(V6–V11) is expected to break until those items land.**
+- **V0** CLAUDE.md retitled + points to REVISION.md (5-line summary replaces Platform Rules).
+- **V1+V2** (one engine.ts rewrite, see QUESTIONS RV1) remove pledges/commitments/offers/recall/receipts/
+  holdings/stock-seeding; add the `Need` record + lifecycle (post→validate→amend→claim→fill→last-mile),
+  lapse at 6 h, NGO-need fail-safe at 4 h, `POST_BULLETIN`; SEDENA custody test preserved; snapshot exposes
+  needs/zones.
+- **V3** scenario data: drop holdings/pledges/badge; add WCK-ACA; rename STG-JRE; tidy roles; INJ3 → Cáritas
+  water need (`ngo_need`→SUBMIT_NEED) + price flag; live-style inject titles.
+- **V4** four zones (one NGO each) in schema + JSON + snapshot.
+- **V5** score 4 = "needs claimed and filled" = filled÷posted; bots rewritten (policy|coordinated); timeline
+  Frame + CSV (`metric,puente,today`) + reference-run updated.
+
+**New reference numbers** (`npm run reference-run`, coordinated bots; replaces 83% / 0 / pledges 100% / H-68):
+- Shelter needs met before landfall: **100%** (Today 0%)
+- Trucks stranded: **0** · Duplicate deliveries: **0**
+- Needs claimed and filled: **100%** (111/111 posted) · Today **—** (no shared needs list)
+- First shelter delivery: **H-63.25** (Today H+36)
+- `policy` ties `coordinated` here: goods reach shelters before landfall, so securing warehouses at Orange
+  changes nothing (QUESTIONS RV2). With no capacity scarcity in the new model, coordinated bots reach 100% —
+  flagged for review (the old 83% was an artificial top-up cap that no longer exists).
+
+**Tests**: 71/71 Vitest pass — engine.test.ts rewritten to the needs model (36 tests, incl. the V12 engine
+checks: AI posts at H-76 with confidence; first-claim-wins; 6 h lapse; 4 h NGO-need fail-safe; fill reaches
+only the claimant's site; rerouted-to-SED-CC doesn't fill; score 4 = filled÷posted; INJ3 awaits the EOC);
+scenario.test.ts updated for zones/no-pledges. Remaining V12 (verify-*.mjs live-server checks, screenshots)
+wait on the web items. shared/server/scripts typecheck clean; web does not yet.
 
 ## Merge to Puente (docs/MERGE-PLAN.md) — autopilot
 
