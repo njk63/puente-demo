@@ -1,4 +1,4 @@
-# One List: Readiness Pact Coordination Platform
+# Puente: Hurricane Coordination Platform
 
 Demo for the BGAF 4041 Home Depot–sponsored team, Georgetown Business & Global Affairs Conference, Fri Dec 4, 2026. Full spec lives in `docs/spec/` (index below). This file is always loaded; read the spec file for the milestone you are working on before writing code.
 
@@ -21,18 +21,15 @@ Demo for the BGAF 4041 Home Depot–sponsored team, Georgetown Business & Global
 8. Regional first, deep on demand; no layer exists only on a card disconnected from the map.
 9. Ready for a full dry run Thu Dec 3, 8 pm.
 
-## Platform Rules (Decided; Do Not Reinterpret)
+## Platform Model (see docs/REVISION.md)
 
-- **Colors auto-trigger** on the official forecast (SIAT-CT stages); pre-arranged commitments fire with them. The government can **override** (advance early, hold, step down). No confirmation is required for the system to run.
-- **Balance of control:** the government leads and convenes (signal override, priorities, permissions, security, membership) but never takes custody of private goods. Companies decide what they release and how it moves, never who receives. NGOs verify needs, accept or reject at handoff, deliver the last mile. Goods go only to destinations on the approved list. Receiver changes take effect after an alert.
-- **NGO receivers are used where needed** (trust gap, legal channel, last mile, restricted access); otherwise companies may deliver directly to priority sites. Each delivery shows which.
-- **Regional support by default:** CDEMA (Caribbean) and CEPREDENAC (Central America and Dominican Republic) support member governments; they propose, the national EOC decides. Mexico and Cuba have none by default.
-- **AI drafts, people approve:** the AI layer drafts impact, needs, and match plans; each owner reviews lines touching their data; the EOC approves; unreviewed lines auto-adopt at their deadline. AI elements are tagged “AI layer”; coordination elements “Pact layer.”
-- **Degrade, don’t block:** no missing action stops the system. Missing data → last estimate (Stale); no company response → pledge fires as signed; no receipt → delivered, unverified; no government action → pre-agreed default (auto-adopted); small partners’ data is nonessential.
-- **Verification:** badges Estimated · Confirmed · Corroborated · AI draft · Disputed · Stale · Unverified · Auto-adopted. Two-party handoffs (sender + receiver logs) are the core check; mismatches open a Discrepancy issue.
-- **No chat.** Coordination happens through typed records: Commitment, Commitment Response, Status Update, Need, Offer, Request, Issue, Bulletin, Reallocation, Draft Packet, Funding Status, Delivery.
-- **Funding:** receivers declare Covered / Partly / Gap per phase with source types, no amounts required; funding requests go only to chosen recipients. Funder map is a stretch goal.
-- **Incentives are not in the platform** (they are arranged in deals outside operations).
+**`docs/REVISION.md` (Dec 3, 2026) supersedes `docs/spec/*` and this section wherever they conflict. Read it before writing code.** The demo is no longer a “readiness pact.” In one paragraph:
+
+- Puente is a **coordination platform**; every participant signs a general, **non-binding MOU**. Nothing is pledged, committed, or fired automatically.
+- The **EOC manages the platform**; the **AI posts a source-labeled needs estimate**; government and NGOs **validate and amend** it.
+- **NGOs claim needs** (first come, first served); **companies choose which needs to fill** and always **deliver to the NGO that claimed it**; NGOs do the last mile to the shelter.
+- **Government sees and authorizes every shipment but never takes custody.** Goods go only to approved destinations; the SEDENA routing test and the Red/Yellow/waiver rules still hold.
+- **Facilitator surfaces** (`/control`, `/admin`) may keep run-the-session words; **player surfaces** (`/`, `/join`, `/role`, `/projector`, `/log`, `/cards`, `/about`) read like a live platform.
 
 ## Build Order (One Milestone per Session)
 
