@@ -12,7 +12,7 @@ import { ActionRows } from "./ActionRows";
 import { useRoleAction } from "./useRoleAction";
 import type { ModuleId } from "./modules";
 import {
-  zoneShort, needSourceLabel, needReviewLabel, needStatusLabel, needSupplierLabel, needQtyPeople, confidenceLabel,
+  zoneShort, needSourceLabel, needReviewLabel, needStatusLabel, needSupplierLabel, needQtyPeople, confidenceLabel, sortNeedsNewest,
 } from "../needs";
 
 const STAGE_NAME: Record<string, string> = { BLUE: "Blue", GREEN: "Green", YELLOW: "Yellow", ORANGE: "Orange", RED: "Red", AFTER: "After" };
@@ -83,6 +83,7 @@ function NeedsBody({ seat, snap, group }: any) {
   let rows = needs;
   if (zoneOnly && myZone) rows = rows.filter((n) => n.zoneId === myZone.id);
   if (myItemsOnly && myItems.length) rows = rows.filter((n) => myItems.includes(n.commodity));
+  rows = sortNeedsNewest(rows);  // newest first, so a just-posted need tops the list
 
   const dcForSeat = (snap?.sites ?? []).find((s: any) => s.role === seat && s.kind === "dc")?.id;
   const [fillFrom, setFillFrom] = useState<Record<string, string>>({});
@@ -147,6 +148,10 @@ function NeedsBody({ seat, snap, group }: any) {
   return (
     <>
       {banner}
+      {/* Forms and bulk actions first, so the controls you act with sit above the list. */}
+      {isNgo(seat) && <SubmitNeedForm snap={snap} fire={fire} label="Submit a need" />}
+      {seat === "G1" && <SubmitNeedForm snap={snap} fire={fire} label="Post an EOC need" />}
+      {(seat === "N1" || seat === "P4") && <RelayForm snap={snap} fire={fire} target={seat === "N1" ? "local NGOs" : "companies"} />}
       <section className="rs-card">
         <div className="needs-filters">
           <h2 style={{ margin: 0, flex: 1 }}>Needs</h2>
@@ -164,7 +169,7 @@ function NeedsBody({ seat, snap, group }: any) {
             <thead><tr><th>#</th><th>Shelter (zone)</th><th>Item</th><th>Qty (~ppl)</th><th>Conf.</th><th>Source</th><th>Review</th><th>Status</th><th>Supplier</th>{!viewOnly && <th>Action</th>}</tr></thead>
             <tbody>
               {rows.length === 0 && <tr><td colSpan={viewOnly ? 9 : 10} className="rs-note">No needs match this filter.</td></tr>}
-              {rows.slice(0, 80).map((n: any) => (
+              {rows.map((n: any) => (
                 <tr key={n.id}>
                   <td>{n.id.replace(/^ND/, "#")}</td>
                   <td>{siteWords((snap?.sites ?? []).find((s: any) => s.id === n.shelterId)?.name ?? n.shelterId)}<span className="muted"> {zoneShort(snap, n.zoneId)}</span></td>
@@ -182,9 +187,6 @@ function NeedsBody({ seat, snap, group }: any) {
           </table>
         </div>
       </section>
-      {isNgo(seat) && <SubmitNeedForm snap={snap} fire={fire} label="Submit a need" />}
-      {seat === "G1" && <SubmitNeedForm snap={snap} fire={fire} label="Post an EOC need" />}
-      {(seat === "N1" || seat === "P4") && <RelayForm snap={snap} fire={fire} target={seat === "N1" ? "local NGOs" : "companies"} />}
     </>
   );
 }

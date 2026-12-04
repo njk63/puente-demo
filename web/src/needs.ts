@@ -43,5 +43,14 @@ export function needSupplierLabel(n: any, roleName: (id: string) => string): str
   return "—";
 }
 
+// Need number from the "ND12" id (shown to people as "#12"); 0 if unparseable.
+export const needNumber = (n: any): number => Number(String(n?.id ?? "").replace(/^ND/, "")) || 0;
+
+// Newest first: most recently posted at the top (postedT desc), ties broken by need
+// number desc — so a just-posted need always lands on the first row. Returns a copy.
+export function sortNeedsNewest<T>(needs: T[]): T[] {
+  return needs.slice().sort((a: any, b: any) => (b.postedT ?? 0) - (a.postedT ?? 0) || needNumber(b) - needNumber(a));
+}
+
 export const needQtyPeople = (n: any) => `${n.qty}${n.people ? ` (~${n.people})` : ""}`;
 export const confidenceLabel = (n: any) => (n.review === "ai_estimate" || n.source === "AI" ? (n.confidence ?? "") : (n.confidence ?? "Reported"));
