@@ -121,5 +121,5 @@ export function RoleShell({ seat, active, children }: { seat: string; active: Mo
 }
 
 const GROUP_LABEL: Record<RoleGroup, string> = {
-  government: "Government", company: "Company", retail_association: "Retail Association", ngo: "NGO", big_screen: "Big Screen",
+  government: "Government", company: "Company", retail_association: "CENACED", ngo: "NGO", big_screen: "Big Screen",
 };

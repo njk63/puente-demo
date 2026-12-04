@@ -4,13 +4,14 @@
 // for /join, the role pages, and the server seat/permission model.
 
 export type RoleGroup = "government" | "company" | "retail_association" | "ngo" | "big_screen";
-export type NgoReceiverType = "lead" | "partner" | "specialist";
+export type NgoTier = "large" | "local"; // shown as "Large NGO" / "Local NGO"
+export const tierLabel = (t?: NgoTier): string => (t === "large" ? "Large NGO" : t === "local" ? "Local NGO" : "");
 
 export interface EntityDef {
   id: string;            // our engine role id (G1, P1, N1 …) — the seat key
   name: string;          // display name (real organization; no logo)
   group: RoleGroup;
-  receiverType?: NgoReceiverType; // NGO pages differ by receiver type
+  tier?: NgoTier;        // NGOs are large or local (REVISION §C)
   blurb: string;         // one line shown on the role card / join picker
 }
 
@@ -25,32 +26,32 @@ export const ROLE_GROUPS: GroupDef[] = [
   {
     group: "government", label: "Government",
     entities: [
-      { id: "G1", name: "National EOC Director (CNPC)", group: "government", blurb: "Leads and convenes; holds the signal override, priorities, and permissions." },
-      { id: "G4", name: "Federal Waivers & PROFECO", group: "government", blurb: "Issues trucking waivers and crew passes; watches prices." },
-      { id: "G3", name: "SEDENA Liaison", group: "government", blurb: "Roads, security, and collection centers under Plan DN-III-E." },
+      { id: "G1", name: "National EOC Director (CNPC)", group: "government", blurb: "Manages Puente: alerts, the needs list, requests, and authorizations." },
+      { id: "G4", name: "Federal Waivers & PROFECO", group: "government", blurb: "Issues waivers and crew passes; watches prices." },
+      { id: "G3", name: "SEDENA Liaison", group: "government", blurb: "Roads and security; sees and authorizes shipments without taking custody." },
     ],
   },
   {
     group: "company", label: "Company",
     entities: [
-      { id: "P1", name: "Home Depot Mexico", group: "company", blurb: "Pledges generators, tarps, and tools; decides what it releases and how it moves." },
-      { id: "P2", name: "Walmart de México", group: "company", blurb: "Pledges water and food from its distribution centers." },
-      { id: "P3", name: "Coca-Cola FEMSA", group: "company", blurb: "Pledges water and beverage logistics." },
+      { id: "P1", name: "Home Depot Mexico", group: "company", blurb: "Generators, tarps, and tools; fills the needs it chooses and delivers to NGOs." },
+      { id: "P2", name: "Walmart de México", group: "company", blurb: "Food and hygiene; fills the needs it chooses and delivers to NGOs." },
+      { id: "P3", name: "Coca-Cola FEMSA", group: "company", blurb: "Water; fills the needs it chooses and delivers to NGOs." },
     ],
   },
   {
-    group: "retail_association", label: "Retail Association",
+    group: "retail_association", label: "CENACED",
     entities: [
-      { id: "P4", name: "CENACED", group: "retail_association", blurb: "Business convener; sees shortfalls across members and proposes reassignments." },
+      { id: "P4", name: "CENACED", group: "retail_association", blurb: "The private sector's point of contact with the EOC; relays alerts and requests." },
     ],
   },
   {
     group: "ngo", label: "NGO",
     entities: [
-      { id: "N1", name: "Cruz Roja Mexicana", group: "ngo", receiverType: "lead", blurb: "Lead receiver; holds the NGO seat at the EOC; accepts or rejects deliveries." },
-      { id: "N2", name: "Red BAMX", group: "ngo", receiverType: "partner", blurb: "Partner receiver for food; delivers in its assigned areas." },
-      { id: "N3", name: "Cáritas Acapulco", group: "ngo", receiverType: "partner", blurb: "Partner receiver for neighborhoods; last-mile delivery." },
-      { id: "N4", name: "World Central Kitchen", group: "ngo", receiverType: "specialist", blurb: "Specialist; deploys on an EOC request and serves meals once running." },
+      { id: "N1", name: "Cruz Roja Mexicana", group: "ngo", tier: "large", blurb: "Holds the NGO seat at the EOC; claims needs, receives goods, and delivers the last mile." },
+      { id: "N2", name: "Red BAMX", group: "ngo", tier: "local", blurb: "Food bank; claims needs in its zone and delivers the last mile." },
+      { id: "N3", name: "Cáritas Acapulco", group: "ngo", tier: "local", blurb: "Parish network; claims needs in its zone and delivers the last mile." },
+      { id: "N4", name: "World Central Kitchen", group: "ngo", tier: "large", blurb: "Hot meals; claims meal needs and serves from its field kitchen." },
     ],
   },
   {
