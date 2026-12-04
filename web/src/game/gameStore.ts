@@ -12,9 +12,9 @@ export interface GameSnap {
   today: any;
   log: { seq: number; t: number; actor: string; type: string; payload: any }[];
   logLen: number;
-  pledges: any[];
+  needs: any[];
+  zones: { id: string; name: string; shelters: string[]; ngo: string }[];
   issues: any[];
-  offers: any[];
   bulletins: any[];
   shipments: any[];
   roles: { id: string; name: string; actor: string; table: string }[];
@@ -23,8 +23,6 @@ export interface GameSnap {
   injects: { id: string; title: string; text: string; round: number }[];
   injectsFired: string[];
   requests?: any[];
-  needsReview?: Record<string, any>;
-  recallDecision?: any;
   seats?: { entity: string; name: string }[];
   lastLooked?: Record<string, number>;
 }

@@ -19,6 +19,13 @@ I applied the §18 decision or the most conservative spec reading and kept going
   `people` on the payload.
 - **RV5 — Internal goods tracking.** `st.stock` is kept (not seeded) purely as the internal goods-at-site ledger so
   the NGO last mile can move what a fill delivered; it is never exposed as "stock" in any snapshot.
+- **RV6 — format.ts/verification.ts/STAGE_META pulled into V6.** REVISION tags `format.ts`/`verification.ts` under
+  V8 and stage text under V10, but Control (V6) and the role pages (V7) consume them, so the shared formatter, the
+  badge vocabulary, the `GameSnap` type, and `STAGE_META` advisory text are updated in V6 as shared infrastructure.
+  V8/V10 then only touch projector/map/wording specifics. Same overall deliverable, just ordered so each commit
+  is closer to building.
+- **RV7 — Needs "people" display.** The Needs table shows "Qty (~people)" using the need's `qty` (pallets) and
+  `people`; AI needs carry the shelter occupancy as `people` (RV4).
 
 ## Merge decisions (Puente steps 0–6; defaults taken, flag if you disagree)
 

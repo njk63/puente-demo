@@ -4,14 +4,14 @@
 // states share one visual language. No engine logic here.
 import { fmtH } from "../format";
 
-// SIAT-CT stages: name, token color, and the one-sentence job (§5.2 pact meaning).
+// SIAT-CT stages: name, token color, and the one-line advisory job (REVISION §C).
 export const STAGE_META: Record<string, { name: string; token: string; meaning: string }> = {
-  BLUE:   { name: "Blue",   token: "--stage-blue",   meaning: "Get ready. Confirm pledges and receivers." },
-  GREEN:  { name: "Green",  token: "--stage-green",  meaning: "Move goods toward staging outside the zone." },
-  YELLOW: { name: "Yellow", token: "--stage-yellow", meaning: "Goods into coastal warehouses. Waivers issued." },
-  ORANGE: { name: "Orange", token: "--stage-orange", meaning: "Finish shelter deliveries. Hold everything else outside." },
-  RED:    { name: "Red",    token: "--stage-red",    meaning: "Hold. Everyone shelters, no entry to the zone." },
-  AFTER:  { name: "After",  token: "--stage-after",  meaning: "Deliver and verify: water, food, power, then debris." },
+  BLUE:   { name: "Blue",   token: "--stage-blue",   meaning: "Get ready. Confirm locations." },
+  GREEN:  { name: "Green",  token: "--stage-green",  meaning: "Stage goods outside the zone. Claim needs." },
+  YELLOW: { name: "Yellow", token: "--stage-yellow", meaning: "Into NGO warehouses. Waivers issued." },
+  ORANGE: { name: "Orange", token: "--stage-orange", meaning: "Finish shelter deliveries. Hold the rest outside." },
+  RED:    { name: "Red",    token: "--stage-red",    meaning: "Hold. Everyone shelters." },
+  AFTER:  { name: "After",  token: "--stage-after",  meaning: "Water, food, power, then debris." },
 };
 export const stageVar = (c: string) => `var(${STAGE_META[c]?.token ?? "--stage-after"})`;
 export const onStage = (c: string) => (c === "YELLOW" ? "var(--stage-ink-on-yellow)" : "#fff");
@@ -24,9 +24,10 @@ export function dayTime(hMinus: number): string {
 }
 
 // Hero stage block: color chip (name + job) joined to a glass clock (hours to
-// landfall, category, round). Used as the projector hero and Explore's top-left.
-export function StageBlock({ color, hMinus, category, round, roundsTotal = 4 }: {
-  color: string; hMinus: number; category: number; round?: number | null; roundsTotal?: number;
+// landfall, category). Used as the projector hero and Explore's top-left. Player
+// views show no "Round n of 4" — the game scoring lives in Control (REVISION §B).
+export function StageBlock({ color, hMinus, category }: {
+  color: string; hMinus: number; category: number;
 }) {
   const m = STAGE_META[color] ?? STAGE_META.AFTER;
   const h = Math.round(hMinus);
@@ -39,7 +40,7 @@ export function StageBlock({ color, hMinus, category, round, roundsTotal = 4 }: 
       </div>
       <div className="clock">
         <div className="big num">{landed ? h : Math.abs(h)}<small>{landed ? "h after landfall" : "h to landfall"}</small></div>
-        <div className="sub"><b>Category {category}</b>{round ? ` · Round ${round} of ${roundsTotal}` : ""} · {dayTime(hMinus)}</div>
+        <div className="sub"><b>Category {category}</b> · {dayTime(hMinus)}</div>
       </div>
     </div>
   );
@@ -103,10 +104,10 @@ export function ImpactLegend() {
   );
 }
 
-// Verification badge pill in one vocabulary (R10), colored by level.
+// Verification badge pill in one vocabulary, colored by level.
 const BADGE_CLASS: Record<string, string> = {
-  Corroborated: "b-ok", Confirmed: "b-ok", Disputed: "b-bad",
-  Unverified: "b-warn", Stale: "b-warn", Estimated: "b-warn", "Auto-adopted": "b-warn", "AI draft": "b-ai",
+  Confirmed: "b-ok", Validated: "b-ok", Disputed: "b-bad",
+  Estimated: "b-warn", Reported: "b-warn", "AI estimate": "b-ai",
 };
 export function VerifBadge({ level }: { level: string }) {
   return <span className={"vbadge " + (BADGE_CLASS[level] ?? "b-warn")}>{level}</span>;

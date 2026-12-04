@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useGame } from "../game/gameStore";
 import { RoleConsole } from "./RoleConsole";
-import { fmtH, makeFmtCtx, pledgeLabel, qtyItem, issueLabel, issueText, fmtEvent } from "../format";
-import { stageVar, onStage, STAGE_META } from "../components/design";
+import { fmtH, makeFmtCtx, qtyItem, issueLabel, issueText, fmtEvent, commodityLabel } from "../format";
+import { onStage, STAGE_META } from "../components/design";
+import { zoneShort, needSourceLabel, needReviewLabel, needStatusLabel, needSupplierLabel, needQtyPeople, confidenceLabel } from "../needs";
 
 const SIAT: Record<string, string> = { BLUE: "#2F6FEB", GREEN: "#1FA35B", YELLOW: "#E7B416", ORANGE: "#EA6A12", RED: "#D8322E", AFTER: "#8C96A3" };
+const NGOS = ["N1", "N2", "N3", "N4"];
 
 export function Control() {
   const { snap, connected, pin, setPin, connect, control } = useGame();
@@ -25,8 +27,8 @@ export function Control() {
 
   return (
     <div className="control-page">
-      <div className="rs-illus">Illustrative scenario · fictional storm · no organization has committed to these figures</div>
-      {/* Top bar: stage, time, and the one primary button (Next round) */}
+      {/* Top bar: stage, time, and the one primary button (Next round). Facilitator
+          surface — run-the-session words (inject, round, scores) are allowed here. */}
       <div className="glass ctrl-bar">
         <span className="ctrl-wm">Puente</span>
         <a className="ctrl-home" href="/">Map</a>
@@ -77,7 +79,6 @@ export function Control() {
           <div className="btns">
             <button className="btn ghost xs" onClick={() => run("freeze", { hours: 6 })}>Outage 6h</button>
             <button className="btn ghost xs" onClick={() => run("unfreeze")}>Unfreeze</button>
-            <button className="btn ghost xs" title="Extra bank (§5.6): company logs 40, Cruz Roja logs 28 → Discrepancy" onClick={() => run("extraDiscrepancy")}>Extra: 40/28 discrepancy</button>
           </div>
           <div className="btns">
             <button className="btn ghost xs" onClick={() => run("step", { hours: 2 })}>Step +2h</button>
@@ -94,14 +95,13 @@ export function Control() {
         <div className="col-eoc">
           <EocBoard snap={snap} />
           <section className="glass card">
-            <h3>Scores · pact vs today</h3>
+            <h3>Scores · Puente vs today</h3>
             <div className="kv">
-              <span className="k">Shelter needs met (H0)</span><span>{pct(snap.scores.shelterNeedsMetBeforeLandfall)} <span className="m-today">· today {pct(snap.today.shelterNeedsMetBeforeLandfall)}</span></span>
+              <span className="k">Shelter needs met (H0)</span><span>{pctN(snap.scores.shelterNeedsMetBeforeLandfall)} <span className="m-today">· today {pctN(snap.today.shelterNeedsMetBeforeLandfall)}</span></span>
               <span className="k">Trucks stranded</span><span>{snap.scores.trucksStranded} <span className="m-today">· today {snap.today.trucksStranded}</span></span>
-              <span className="k">Pledges kept</span><span>{pct(snap.scores.pledgesKept)}</span>
-              {snap.scores.pledgesRecalledUnits > 0 && <><span className="k">recalled (capacity clause)</span><span>{snap.scores.pledgesRecalledUnits} units</span></>}
+              <span className="k">Needs claimed and filled</span><span>{pctN(snap.scores.needsFilled)} <span className="m-today">· today {pctN(snap.today.needsFilled)}</span></span>
               <span className="k">Duplicates</span><span>{snap.scores.duplicateDeliveries}</span>
-              <span className="k">Needs list</span><span>{f.needsApproved ? "EOC-approved" : "AI draft (awaiting EOC)"}</span>
+              <span className="k">Needs list</span><span>{f.needsApproved ? "EOC-validated" : "AI estimate (not yet validated)"}</span>
             </div>
             <div className="btns" style={{ marginTop: 8 }}>
               <a className="btn ghost xs" href="/api/game/export.jsonl" download>Events .jsonl</a>
@@ -112,7 +112,7 @@ export function Control() {
         </div>
       </div>
 
-      <OffersPanel snap={snap} run={run} />
+      <NeedsPanel snap={snap} run={run} />
 
       <section className="glass card">
         <h3>Event log (latest) · {snap.logLen} total</h3>
@@ -128,71 +128,74 @@ export function Control() {
   );
 }
 
-// §8.5c R6: The List — Pledges beside Offers; G1 allocates an open Offer to an
-// uncovered destination (creates the shipment; the company still routes it).
-function OffersPanel({ snap, run }: { snap: any; run: (t: string, p?: any) => void }) {
-  const offers = snap.offers ?? [];
-  const uncovered = snap.frame.shelters.filter((s: any) => s.coverage < 0.999);
-  const [dest, setDest] = useState<Record<string, string>>({});
-  const firstUncovered = uncovered[0]?.id ?? snap.frame.shelters[0]?.id;
+// Needs panel: posted / claimed / filled counts and the read-only needs table, with
+// an "act as G1" Validate / Recommend on each row (REVISION §B Control).
+function NeedsPanel({ snap, run }: { snap: any; run: (t: string, p?: any) => void }) {
   const ctx = makeFmtCtx(snap);
+  const needs = (snap.needs ?? []);
+  const posted = needs.filter((n: any) => n.status !== "awaiting_eoc").length;
+  const claimed = needs.filter((n: any) => n.status === "claimed").length;
+  const filled = needs.filter((n: any) => n.status === "filled").length;
+  const [rec, setRec] = useState<Record<string, string>>({});
+  const shown = needs.slice().sort((a: any, b: any) => (a.status === "awaiting_eoc" ? -1 : 0) - (b.status === "awaiting_eoc" ? -1 : 0)).slice(0, 40);
   return (
     <section className="card">
-      <h3>The List · Pledges &amp; Offers</h3>
-      <div className="list-two">
-        <div>
-          <div className="eoc-h">Pledges ({snap.pledges.filter((p: any) => p.status === "released").length}/{snap.pledges.length} released)</div>
-          {snap.pledges.map((p: any) => (
-            <div key={p.id} className="eoc-item">
-              <span className="pill">{p.releaseColor}</span> {pledgeLabel(p, ctx)}
-              <span className={"mini " + (p.status === "released" ? "ok" : p.status === "cannot" ? "bad" : "")}>{p.response?.response ?? p.status}</span>
-            </div>
-          ))}
-        </div>
-        <div>
-          <div className="eoc-h">Offers (over-capacity, EOC can allocate)</div>
-          {offers.length === 0 && <div className="eoc-item muted">none posted</div>}
-          {offers.map((o: any) => (
-            <div key={o.id} className="eoc-item">
-              <b>{qtyItem(o.commodity, o.qty)}</b> · {ctx.roleName(o.company)} @ {ctx.siteName(o.fromSiteId)}
-              {o.status === "allocated" ? <span className="mini ok">→ {ctx.siteName(o.toSiteId)}</span> : (
-                <span className="responder">
-                  <select value={dest[o.id] ?? firstUncovered} onChange={(e) => setDest((d) => ({ ...d, [o.id]: e.target.value }))}>
-                    {snap.frame.shelters.map((s: any) => <option key={s.id} value={s.id}>{s.name.replace("Shelter · ", "")} ({Math.round(s.coverage * 100)}%)</option>)}
-                  </select>
-                  <button className="btn xs" onClick={() => run("act", { type: "ALLOCATE_OFFER", actor: "G1", payload: { offerId: o.id, toSiteId: dest[o.id] ?? firstUncovered } })}>Allocate (G1)</button>
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
+      <h3>Needs · {posted} posted · {claimed} claimed · {filled} filled (act as G1)</h3>
+      <div style={{ overflowX: "auto" }}>
+        <table className="home-table">
+          <thead><tr><th>#</th><th>Shelter (zone)</th><th>Item</th><th>Qty (~ppl)</th><th>Conf.</th><th>Source</th><th>Review</th><th>Status</th><th>Supplier</th><th>Act as G1</th></tr></thead>
+          <tbody>
+            {shown.map((n: any) => (
+              <tr key={n.id}>
+                <td>{n.id.replace(/^ND/, "#")}</td>
+                <td>{ctx.siteName(n.shelterId)}<span className="muted"> {zoneShort(snap, n.zoneId)}</span></td>
+                <td>{commodityLabel(n.commodity)}</td>
+                <td>{needQtyPeople(n)}</td>
+                <td>{confidenceLabel(n)}</td>
+                <td>{needSourceLabel(n, ctx.roleName)}</td>
+                <td>{needReviewLabel(n)}</td>
+                <td>{needStatusLabel(n, ctx.roleName)}</td>
+                <td>{needSupplierLabel(n, ctx.roleName)}</td>
+                <td className="btns" style={{ gap: 4 }}>
+                  {(n.review !== "validated") && <button className="btn ghost xs" onClick={() => run("act", { type: "VALIDATE_NEED", actor: "G1", payload: { needId: n.id } })}>Validate</button>}
+                  {n.status !== "filled" && (
+                    <span className="responder">
+                      <select value={rec[n.id] ?? "N1"} onChange={(e) => setRec((d) => ({ ...d, [n.id]: e.target.value }))}>
+                        {NGOS.map((g) => <option key={g} value={g}>{ctx.roleName(g)}</option>)}
+                      </select>
+                      <button className="btn ghost xs" onClick={() => run("act", { type: "RECOMMEND_NEED", actor: "G1", payload: { needId: n.id, to: rec[n.id] ?? "N1" } })}>Recommend</button>
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );
 }
 
-// §8.5a R9: EOC Operations Board — the four spec columns. Exceptions first; the
-// on-track majority in each column collapses to a count.
+// EOC Operations Board. Exceptions first; needs unclaimed by zone and needs awaiting
+// EOC review replace the pact's "Commitments late" column (REVISION §B).
 function EocBoard({ snap }: { snap: any }) {
   const f = snap.frame;
   const ctx = makeFmtCtx(snap);
+  const needs = (snap.needs ?? []);
   const uncovered = f.shelters.filter((s: any) => s.coverage < 0.999).sort((a: any, b: any) => a.coverage - b.coverage);
   const covered = f.shelters.length - uncovered.length;
 
-  // Requests pending = government decisions/allocations awaiting action.
   const requests: string[] = [];
-  if (!f.needsApproved) requests.push("Needs list awaiting EOC approval");
   if (["YELLOW", "ORANGE", "RED", "AFTER"].includes(f.color) && !f.waiversActive) requests.push("Zone-entry waiver awaiting G4");
   if (f.routingOrder && (!f.routingDecision || f.routingDecision === "")) requests.push("SEDENA routing order awaiting G1 ruling");
-  for (const o of (snap.offers ?? [])) if (o.status === "open") requests.push(`Offer of ${qtyItem(o.commodity, o.qty)} (${ctx.roleName(o.company)}) awaiting allocation`);
+  for (const r of (snap.requests ?? [])) if (r.status === "open") requests.push(`${r.type.replace("_", " ")} request from ${ctx.roleName(r.from)}`);
 
   const openIssues = (snap.issues ?? []).filter((i: any) => i.status === "open");
   const exceptions = openIssues.filter((i: any) => i.severity !== "low");
   const lowCount = openIssues.length - exceptions.length;
 
-  // Commitments late = refused ("cannot") or partial; released/filed are on track.
-  const late = snap.pledges.filter((p: any) => p.status === "cannot" || p.response?.response === "partial");
-  const onTrack = snap.pledges.length - late.length;
+  const awaiting = needs.filter((n: any) => n.status === "awaiting_eoc");
+  const unclaimedByZone = (snap.zones ?? []).map((z: any) => ({ z, k: needs.filter((n: any) => n.zoneId === z.id && n.status === "open").length })).filter((x: any) => x.k > 0);
 
   return (
     <section className="card">
@@ -200,25 +203,30 @@ function EocBoard({ snap }: { snap: any }) {
       <div className="eoc-cols">
         <div>
           <div className="eoc-h">Needs uncovered ({uncovered.length})</div>
-          {uncovered.slice(0, 7).map((s: any) => <div key={s.id} className="eoc-item ex">{s.name.replace("Shelter · ", "")} <span className="pill">{pct(s.coverage)}</span></div>)}
+          {uncovered.slice(0, 6).map((s: any) => <div key={s.id} className="eoc-item ex">{s.name.replace("Shelter · ", "")} <span className="pill">{pct(s.coverage)}</span></div>)}
           {covered > 0 && <div className="eoc-item eoc-count">{covered} covered ✓</div>}
           {uncovered.length === 0 && <div className="eoc-item">all shelters covered</div>}
         </div>
         <div>
+          <div className="eoc-h">Needs unclaimed ({unclaimedByZone.reduce((a: number, x: any) => a + x.k, 0)})</div>
+          {unclaimedByZone.map((x: any) => <div key={x.z.id} className="eoc-item ex">{zoneShort(snap, x.z.id)} <span className="pill">{x.k}</span></div>)}
+          {unclaimedByZone.length === 0 && <div className="eoc-item eoc-count">all claimed</div>}
+        </div>
+        <div>
+          <div className="eoc-h">Awaiting EOC review ({awaiting.length})</div>
+          {awaiting.slice(0, 8).map((n: any) => <div key={n.id} className="eoc-item ex">{n.id.replace(/^ND/, "#")} {commodityLabel(n.commodity)} · {ctx.roleName(n.source)}</div>)}
+          {awaiting.length === 0 && <div className="eoc-item eoc-count">none waiting</div>}
+        </div>
+        <div>
           <div className="eoc-h">Requests pending ({requests.length})</div>
-          {requests.slice(0, 8).map((r, i) => <div key={i} className="eoc-item ex">{r}</div>)}
+          {requests.slice(0, 6).map((r, i) => <div key={i} className="eoc-item ex">{r}</div>)}
           {requests.length === 0 && <div className="eoc-item eoc-count">none pending</div>}
         </div>
         <div>
           <div className="eoc-h">Issues open ({openIssues.length})</div>
-          {exceptions.slice(0, 8).map((i: any) => <div key={i.id} className="eoc-item ex"><span className={"sev sev-" + i.severity}>{issueLabel(i.type)}</span> {issueText(i, ctx)}</div>)}
+          {exceptions.slice(0, 6).map((i: any) => <div key={i.id} className="eoc-item ex"><span className={"sev sev-" + i.severity}>{issueLabel(i.type)}</span> {issueText(i, ctx)}</div>)}
           {lowCount > 0 && <div className="eoc-item eoc-count">{lowCount} low-severity</div>}
           {openIssues.length === 0 && <div className="eoc-item eoc-count">none open</div>}
-        </div>
-        <div>
-          <div className="eoc-h">Commitments late ({late.length})</div>
-          {late.map((p: any) => <div key={p.id} className="eoc-item ex">{pledgeLabel(p, ctx)} <span className="mini bad">{p.response?.response ?? p.status}</span></div>)}
-          <div className="eoc-item eoc-count">{onTrack} on track</div>
         </div>
       </div>
     </section>
@@ -226,3 +234,4 @@ function EocBoard({ snap }: { snap: any }) {
 }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
+const pctN = (n: number | null | undefined) => (n == null ? "—" : `${Math.round(n * 100)}%`);
