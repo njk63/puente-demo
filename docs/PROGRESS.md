@@ -12,9 +12,50 @@ One milestone per session. Update this file before ending every session (see CLA
 | M4 | Team-run Control | ✅ Done |
 
 **ALL M1–M4 + Review R3–R62 + DESIGN restyle + Puente merge DONE. Coordination-platform revision
-(docs/REVISION.md, Dec 3): items V0–V8 complete; V9–V11 (cards/wording/map polish) remain** — see below.
+(docs/REVISION.md, Dec 3): items V0–V10 complete + the Dec 4 fix list + rename to Puente; only V11
+(map clustering/satellite/outlines) and the V12 screenshot re-shoot remain** — see below.
 **Never push to main during the workshop** (Render free disk resets on redeploy, so restart-resume only
 covers a local crash/restart).
+
+## Dec 4 fix list + V9–V10 + rename (this session; one commit each, pushed to origin=puente-demo)
+
+Six fixes, then REVISION §C V9–V10 and the Puente rename. `npm run build` ✓, 70/70 Vitest ✓,
+all 9 `scripts/verify-*.mjs` + the new `verify-forbidden.mjs` ✓ (live server, PIN 0000).
+
+- **Fix 1** (engine) — any shelter arrival marks that shelter's filled, not-yet-delivered needs for the
+  item delivered (oldest first, up to arrived qty; `NEED_DELIVERED`); fixes the bot bulk last mile (no
+  needId). Snapshot carries per-need `atSite`; "Deliver to shelter" shows only when goods are on hand.
+  +engine test N8 (bots→Orange: needs get delivered; every shown deliver succeeds).
+- **Fix 2** — "Needs your action" last-mile rows collapse to one "k filled needs ready for the last mile"
+  with a "Deliver all" bulk (`_bulk` → one DELIVER_NEED per need) + Open in Needs; role pages + Control
+  act-as. Test updated for the grouped row.
+- **Fix 3** — projector "needs filled" reads `100/110` on one line (number 48 px, nowrap).
+- **Fix 4** — Control act-as selected pill now white text on the dark ink.
+- **Fix 5** — Home alert band: G1 "Issued automatically from the official forecast. You can hold it,
+  advance it, or step it down."; others "Issued from the official forecast." Next-hours heading
+  "Next stage recommends".
+- **Fix 6** — one source for commodity labels (scenario `conversions.commodities[].label`): snapshot
+  exposes `commodities`, `makeFmtCtx` gives `ctx.commodityLabel`, data.ts reuses the formatter. No more
+  "tarps" vs "Relief supplies" (NFI → "Mats/blankets/tarps").
+- **V9** — /cards rewritten to real actor briefs under a non-binding MOU (labels "Your goals / What you
+  bring / Your constraints / Under your MOU / Watch for"); entity blurbs (roles.ts) rewritten; NGO
+  `receiverType` → `tier` (large/local, `tierLabel`); group "Retail Association" → "CENACED".
+- **V10** — illustrative/pact/prototype/(fictional)/"Round n of 4" removed from every player + facilitator
+  surface; scenario bar drops them (Landfall stays). /about → "About Puente" (sources table minus the
+  Status column). "Pact" layer group → "Coordination"; "Pact readiness" → "Readiness tier"; ContextPanel
+  + map popup drop the Verified/Illustrative row and show "Shared by <owner> before the season" for seeded
+  sites. Baseline text patched in `data/onelist.db` + `build-baseline.ts` (layer-ngos/companies/pact) and
+  `fetch-risk.ts`/`seed/guerrero.ts` (INFORM note, STG-JRE → "Company staging", owner "Private sector
+  (shared)"). i18n rewritten for the needs model; pledge/offer/receipt/commitment/badge strings deleted.
+  /log ledger now shows readable action kinds + plain-language detail (no raw "INJECT").
+- **Rename** — package.json name "puente" + description "Puente: Hurricane Coordination Platform"; server
+  log "Puente server on …"; render.yaml service "puente"; "One List" → "Puente" in source header comments
+  + the layer-registry source name. @one-list/* workspace names and data/onelist.db filename left as-is.
+- **V12** — new `scripts/verify-forbidden.mjs` (playwright, player routes incl. /projector) asserts no
+  rendered text contains Illustrative/pact/prototype/inject/judged/pledge/commitment/stock range/Georgetown/
+  BGA/conference/student (word-boundary, so "impact" is fine). Replaces the old illustrative-badge checks.
+- **Reference run** (unchanged by the arrival fix): before-landfall **100%** (today 0%) · stranded **0** ·
+  duplicates **0** · needs filled **100% (111/111)**, today "—" · first shelter delivery **H-63.25**.
 
 ## Revision (docs/REVISION.md, Dec 3, 2026) — remote now `puente-demo`
 
@@ -23,72 +64,38 @@ pact": it is a coordination platform under a non-binding MOU. The AI posts a nee
 validate and amend; NGOs claim needs (first come, first served); companies fill them and deliver to the
 claiming NGO; NGOs run the last mile; government authorizes but never takes custody.
 
-**V0–V5 done (one commit each, pushed to origin=puente-demo).** Engine/data/server/scripts only; **web
-(V6–V11) is expected to break until those items land.**
-- **V0** CLAUDE.md retitled + points to REVISION.md (5-line summary replaces Platform Rules).
-- **V1+V2** (one engine.ts rewrite, see QUESTIONS RV1) remove pledges/commitments/offers/recall/receipts/
-  holdings/stock-seeding; add the `Need` record + lifecycle (post→validate→amend→claim→fill→last-mile),
-  lapse at 6 h, NGO-need fail-safe at 4 h, `POST_BULLETIN`; SEDENA custody test preserved; snapshot exposes
-  needs/zones.
-- **V3** scenario data: drop holdings/pledges/badge; add WCK-ACA; rename STG-JRE; tidy roles; INJ3 → Cáritas
-  water need (`ngo_need`→SUBMIT_NEED) + price flag; live-style inject titles.
-- **V4** four zones (one NGO each) in schema + JSON + snapshot.
-- **V5** score 4 = "needs claimed and filled" = filled÷posted; bots rewritten (policy|coordinated); timeline
-  Frame + CSV (`metric,puente,today`) + reference-run updated.
-- **Bug fix** (post-V5) `shelterRequirement()` = max(computed need, sum of live needs not awaiting EOC); used
-  in the duplicate check + bot last mile so delivering INJ3's extra NGO need isn't a duplicate (+1 engine test).
+**V0–V10 done (condensed; one commit each, pushed; detail in git).** V0 CLAUDE.md retitled → REVISION.md.
+V1+V2 engine rewrite: pledges/commitments/offers/recall/receipts/holdings gone; `Need` lifecycle
+(post→validate→amend→claim→fill→last-mile), 6 h lapse, 4 h NGO fail-safe, `POST_BULLETIN`; SEDENA custody
+preserved. V3 scenario data (drop holdings/pledges/badge; +WCK-ACA; STG-JRE rename; INJ3 → Cáritas water).
+V4 four zones. V5 score 4 = filled÷posted; bots policy|coordinated; CSV/timeline/reference-run. V6 Control
+(Needs panel, EOC board, Puente-vs-today, RoleConsole) + shared infra (format/verification/STAGE_META/
+snapshot needs+zones). V7 role pages (data.ts, Needs module, Logistics/Requests/Permits/Forecast, zone
+mini-map). V8 projector live counts + alert banner + zone outlines; Scenario Map; ActionBar. V9/V10 =
+this session's Dec 4 section above.
 
-**V6–V8 done (web; one commit each, pushed).** Web now builds (`npm run build`) and typechecks clean.
-- **V6** Control: Needs panel (posted/claimed/filled + table with act-as-G1 Validate/Recommend), EOC board with
-  Needs-unclaimed/Awaiting-review columns, scores "Puente vs today", RoleConsole rebuilt on actionItems + needs
-  actions. Shared infra pulled forward (QUESTIONS RV6): format.ts/verification.ts speak needs events + the
-  AI-estimate/Validated badge vocabulary; STAGE_META advisory text; GameSnap exposes needs/zones.
-- **V7** Role pages: data.ts (actionItems/kpis/roleTable/nextHours) and the Needs module table (claim/fill/
-  deliver/validate/submit/bulk/relay), Logistics (company goods only via Fill; NGO last mile; no receipts),
-  Requests (no funds/reallocation), Permits + Forecast wording; `map/zones.ts` buffered-hull zone outlines on
-  the Home mini-map; module renamed "Needs".
-- **V8** Projector live counts (needs filled/open, % delivered — no rounds/scores/today), alert banner, zone
-  outlines + tag line; Scenario Map zone outlines; ActionBar needs metrics. format.ts/verification.ts were
-  done in V6.
+**Remaining**: V11 (map clustering/satellite/outlines) and the V12 screenshot re-shoot of
+`docs/checkpoints/final/`. `policy` ties `coordinated` here (goods reach shelters before landfall, so
+Orange warehouse-securing changes nothing — QUESTIONS RV2); coordinated bots reach 100% with no capacity
+scarcity (flagged — the old 83% was an artificial top-up cap that no longer exists).
 
-**Remaining**: V9 (role cards + entity blurbs), V10 (wording/badges/`/about`/Spanish — the "Illustrative" badge
-still shows on player routes), V11 (map clustering/satellite/outlines), V12 re-shoot `docs/checkpoints/final/`.
-
-**New reference numbers** (`npm run reference-run`, coordinated bots; replaces 83% / 0 / pledges 100% / H-68):
-- Shelter needs met before landfall: **100%** (Today 0%)
-- Trucks stranded: **0** · Duplicate deliveries: **0**
-- Needs claimed and filled: **100%** (111/111 posted) · Today **—** (no shared needs list)
-- First shelter delivery: **H-63.25** (Today H+36)
-- `policy` ties `coordinated` here: goods reach shelters before landfall, so securing warehouses at Orange
-  changes nothing (QUESTIONS RV2). With no capacity scarcity in the new model, coordinated bots reach 100% —
-  flagged for review (the old 83% was an artificial top-up cap that no longer exists).
-
-**Tests (all green)**: `npm run build` ✓; 69/69 Vitest (engine.test.ts 37 incl. V12 engine checks — AI posts at
-H-76 with confidence, first-claim-wins, 6 h lapse, 4 h NGO-need fail-safe, fill reaches only the claimant's
-site, rerouted-to-SED-CC doesn't fill, score 4 = filled÷posted, INJ3 awaits the EOC, duplicate-safe delivery;
-scenario.test.ts for zones/no-pledges; role-data.test.ts rewritten for the needs model). All 9
-`scripts/verify-*.mjs` pass against a live server (join, lang, control, action, map, reconnect, storms, roles,
-m4 — roles/m4/lang updated off pledges/offers/receipts/the module rename). shared/server/scripts/web all
-typecheck clean. V12 screenshots (`docs/checkpoints/final/`) still to re-shoot after V9–V11.
+**Tests (all green)**: `npm run build` ✓; **70/70 Vitest** (engine.test.ts 38 — V12 engine checks + N8
+arrival-marks-delivered; scenario.test.ts zones/no-pledges; role-data.test.ts needs model incl. the grouped
+last-mile row). All 9 `scripts/verify-*.mjs` + the new `verify-forbidden.mjs` pass against a live server
+(PIN 0000). shared/server/scripts/web all typecheck clean. V12 screenshots still to re-shoot after V11.
 
 ## Merge to Puente (docs/MERGE-PLAN.md) — autopilot
 
 Steps 0–6, Review R42–R55, and Adversarial Triage R56–R62 done. Final screenshots in `docs/checkpoints/final/`.
 
-### Adversarial Review Triage R56–R62 (2026-12-02) — one commit each, pushed; 79/79 Vitest, 9 checks
+### Adversarial Review Triage R56–R62 (2026-12-02) — condensed; see docs/ADVERSARIAL.md + git
 
-From docs/ADVERSARIAL.md. **R56** (F3, a83ea9c) a re-logged receipt is a correction, not an edit: the first
-RECEIPT stays, the new one supersedes it by seq, the prior Discrepancy is superseded, comparison re-runs once;
-identical re-logs no-op (+3 tests). **R57** (F4, 32d43b0) `setColor` gains a force flag so a G1 override can
-step down; it emits only on a real change (no-op override errors, logs nothing) — ledger and `/api/game` agree
-(+2 tests). **R58** (F1, 976221e) `claim()` takes a seat over from a stale socket at once (latest wins), ping
-timeouts → ~10 s; verify-join updated, new verify-reconnect (re-claim + act < 5 s). **R59** (F7, 105473c) the
-real 375 px overflow was the wide role tables (not the scenario bar, which already truncates); ≤520 px they
-scroll inside their card — no page-level horizontal scroll on /join or any role page. **R60** (F6, 1d2ad5b)
-illustrative badge added to /log, /control, /admin. **R61** (F5, 050272e) verify-m4 reads `CONTROL_PIN` (env,
-default 0000). **R62** (F2, 473097a) the engine writes a state checkpoint beside the append-only log each
-commit (`serializeState`/`deserializeState`); on boot the room rebuilds the latest unfinished run, keeps its
-runId, empties seats for re-claim; Control gets "Start a new run" (+round-trip test; verified across a restart).
+R56 re-logged receipt = correction (supersede by seq). R57 `setColor` force flag → G1 can step down (emits
+only on real change). R58 `claim()` takes over a stale socket (latest wins), ~10 s ping; new verify-reconnect.
+R59 wide role tables scroll inside their card (no page-level overflow ≤520 px). R60 illustrative badge on
+/log,/control,/admin (now removed in V10). R61 verify-m4 reads `CONTROL_PIN`. R62 state checkpoint beside the
+log; on boot the room rebuilds the latest unfinished run + "Start a new run". (Receipts/discrepancies later
+removed by the Dec 3 revision.)
 
 ### Last Check fix R55 (2026-12-02) — committed, pushed; Government checkpoint re-shot
 

@@ -61,11 +61,11 @@ async function main() {
   const anyReal = rows.some((r) => !r.illustrative);
   const sources: Source[] = [{
     id: "inform-risk",
-    name: "INFORM Risk (JRC DRMKC) — country level, with illustrative fallback",
+    name: "INFORM Risk (JRC DRMKC) — country level, with modeled fallback",
     url: INFORM_URL, fetchedAt: nowIso(), license: "INFORM / EC JRC open",
     note: anyReal
-      ? `INFORM country-level for ${rows.filter((r) => !r.illustrative).length} countries; illustrative for the rest`
-      : "FALLBACK — INFORM unreachable; all vulnerability values illustrative",
+      ? `INFORM country-level for ${rows.filter((r) => !r.illustrative).length} countries; modeled estimates for the rest`
+      : "FALLBACK — INFORM unreachable; vulnerability values are modeled estimates",
     status: anyReal ? "ok" : "illustrative",
   }];
   writeManifest("fetch-risk", sources, { countries: rows.length, informReal: rows.filter((r) => !r.illustrative).length, informOk });

@@ -37,7 +37,7 @@ try {
   const gov = await joinAs("Government", "National EOC Director");
   const co = await joinAs("Company", "Home Depot Mexico");
   const ngo = await joinAs("NGO", "Cruz Roja Mexicana");
-  const ra = await joinAs("Retail Association", "CENACED");
+  const ra = await joinAs("CENACED", "CENACED");
   check("four seats joined", true);
 
   const clickBtn = async (page, text, waitSel) => {

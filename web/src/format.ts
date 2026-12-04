@@ -181,6 +181,9 @@ export function eventKind(type: string): string {
     case "DISPATCH": return "Move";
     case "ARRIVED": return "Delivery";
     case "BULLETIN": return "Relay";
-    default: return type.charAt(0) + type.slice(1).toLowerCase();
+    case "INJECT": return "Alert";
+    case "COLOR": case "OVERRIDE_COLOR": return "Alert color";
+    case "APPROVE_NEEDS": case "NEED_VALIDATED": return "Validate";
+    default: return type.charAt(0) + type.slice(1).toLowerCase().replace(/_/g, " ");
   }
 }
