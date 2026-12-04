@@ -3,6 +3,29 @@
 Each item: the question, the default I applied, and where it lives (`// Q<n>` in code).
 I applied the §18 decision or the most conservative spec reading and kept going.
 
+## Dec 4 session (fixes + V9–V10 + rename + V12; defaults taken, flag if you disagree)
+
+- **RV8 — forbidden-words check is render-based.** `verify-forbidden.mjs` reads each player route's rendered
+  `body.innerText` (not source), and excludes `/control` and `/admin` (facilitator surfaces may keep
+  "inject"/"round"/scores per REVISION rule 5). So CSS class names (`.status-illustrative`) and code field
+  names (`judged` on the Card type, which REVISION says may stay) don't trip it. Word-boundary patterns so
+  "impact" never matches "pact".
+- **RV9 — /log reworded to pass the check.** The ledger showed the raw event type (`INJECT`) and raw JSON.
+  To honor both "player routes don't render 'inject'" and REVISION rule 5 ("/log reads like a live platform"),
+  the Action column now uses `eventKind` (INJECT → "Alert") and the Detail column uses the `fmtEvent`
+  narrative. The filter still matches on the raw type.
+- **RV10 — baseline STG-JRE renamed too.** V3 renamed STG-JRE only in the scenario JSON; the baseline DB (and
+  `seed/guerrero.ts`) still read "Pact staging · Tierra Colorada" / owner "Readiness Pact", which the Explore
+  popup renders. Patched the DB + seed to "Company staging · Tierra Colorada" / "Private sector (shared)" /
+  actor COMPANY to match the scenario and clear "pact" from Explore.
+- **RV11 — commodity labels: one source.** The snapshot now carries `commodities`; `makeFmtCtx` exposes
+  `ctx.commodityLabel` from it, and the standalone `format.ts` maps mirror the scenario labels exactly (used
+  as the fallback and by `data.ts`). Simplest fix that removes the "tarps" vs "Relief supplies" split without
+  threading a label map through every component.
+- **RV12 — scope.** Did the six Dec 4 fixes, V9, V10, the rename, and the V12 forbidden-words check (as asked).
+  **V11 (map clustering/satellite/outlines) and the V12 checkpoint re-shoot were not requested and are not
+  done** — still open for a later session.
+
 ## Revision (REVISION.md, Dec 3; defaults taken, flag if you disagree)
 
 - **RV1 — V1+V2 in one commit.** V1 (remove pledges/offers/commitments/recall/receipts/holdings/stock) and
