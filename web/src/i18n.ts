@@ -56,7 +56,6 @@ const ES: Record<string, string> = {
   "Issue waivers and crew passes": "Emitir exenciones y pases de cuadrilla",
   "Accept (goods go to the army)": "Aceptar (los bienes van al ejército)",
   "Negotiate (visibility and authorization, no custody)": "Negociar (visibilidad y autorización, sin custodia)",
-  "Reject": "Rechazar",
   "Update": "Actualizar", "Release": "Liberar", "Deliver to shelter": "Entregar al refugio", "Deliver all": "Entregar todo",
   "Fill": "Surtir", "Relay": "Retransmitir", "Relay to companies": "Retransmitir a las empresas",
   "Submit a need": "Enviar una necesidad", "Post an EOC need": "Publicar una necesidad del COE",
